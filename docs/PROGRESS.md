@@ -9,3 +9,6 @@
 - Added homepage flagship section, lightweight UI entry, cancel, SVG/Markdown export, basic timeline visualization, disabled submit without JS, and static release checks.
 - Added browser privacy, no-JS and real SQLite assertions. CI now supports manual reruns and uploads test evidence.
 - Prior Actions runs 49134037537 and 49134551654 failed before exposing any step details; logs returned BlobNotFound. Exact root cause not established. New code requires successful Node, build, browser and production-mode CSP verification. No deployment or lockfile generated yet.
+
+## Flagship depth
+Upgraded cost to itemized spending, budget and sensitivity; memory sizing to explicit reserve, context/batch capacity and sensitivity; distributed-system simulation to bounded FIFO, traffic bursts, outages, retries and request conservation. 19 regression scenarios and five invalid-input checks executed directly in the authoring runtime before writing source. Full Node/Playwright CI remains blocked: run 49135861607 failed without steps or downloadable logs.
