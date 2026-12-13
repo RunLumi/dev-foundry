@@ -1,3 +1,4 @@
+import './palette.mjs';
 import './navigation.mjs';
 import './offline-ui.mjs';
 import {findScenario} from './scenarios.mjs';

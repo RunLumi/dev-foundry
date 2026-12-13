@@ -39,3 +39,6 @@ Added local UTF-8 file import and clear actions across multiline fields, desktop
 
 ## v0.6.0 Network workbench
 Added two local HAR tools (62 catalog entries), with explicit missing-data coverage, latency percentiles, HTTP error denominators, concurrency, origin grouping and before/after comparison. 25 behavioral checks passed directly in the authoring JS runtime. Node regression tests added but not yet run in integrated CI. No production release.
+
+## Global keyboard launcher
+Added a global tool finder on every page with Ctrl/Command+K, developer-language aliases, ranked matches, keyboard navigation and accessible native dialog. Ten pure ranking and catalog checks passed in the authoring JS runtime. Search terms stay local; the launcher only fetches the public catalog. Browser integration test added, not yet executed. The existing offline pack includes catalog.json.
