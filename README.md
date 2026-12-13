@@ -64,3 +64,7 @@ Multiline fields accept local UTF-8 files up to 1 MB. Compare views use two colu
 Open a browser-exported HAR in `har-analyzer`, or compare captures with `har-comparison`. Reports omit paths, query strings, header and body contents; hostnames can still be sensitive. Both tools run locally and are available through the CLI. Match conditions when comparing captures; missing data is never treated as zero.
 
 Open the global tool finder from any page with Ctrl/Command+K. Search using real task terms such as `swagger breaking`, `GPU VRAM` or `waterfall`. Searches are ranked locally; only the public tool catalog is fetched.
+
+## Release candidate verification
+
+After generating and committing a reviewed lockfile, run `npm run release:check` from a clean trusted checkout. The command fails closed on missing prerequisites, runs automated checks in order, and writes `artifacts/release-check.json`. Manual release review and production smoke checks remain mandatory. See [developer task validation](docs/VALIDATION.md).

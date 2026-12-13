@@ -12,6 +12,7 @@ Earn repeat use and unsolicited recommendations. Do not optimize for tool count,
 - [ROADMAP](docs/ROADMAP.md): ordered milestones, owners, evidence and stop conditions.
 - [RELEASE](docs/RELEASE.md): mandatory technical and manual acceptance gates.
 - [GROWTH](docs/GROWTH.md): ethical distribution, measurable adoption and privacy.
+- [VALIDATION](docs/VALIDATION.md): real developer tasks, independent expected outputs and user research protocol.
 - [PROGRESS](docs/PROGRESS.md): latest checkpoint and historical evidence.
 
 The current checkpoint overrides historical plans. The code and actual test results override aspirational documentation.
@@ -43,3 +44,6 @@ Until milestone M1 is passed, freeze net-new tools, remote services, IDE extensi
 ## Definition of done
 
 A change is implemented when committed. It is verified only at the level actually tested. It is released only after all applicable automated and manual release gates pass against the exact release candidate, deployment is authorized, and production smoke checks pass. A tool is valuable only when real users can finish real jobs; adoption is unknown until measured.
+
+## Executable release gate
+Run `npm run release:check` from a clean trusted candidate with a committed lockfile. It runs the ordered automated gates and writes `artifacts/release-check.json` with commit, command outcomes and blockers. Preserve evidence. `automated-passed` is not production approval; manual review and live smoke tests remain mandatory. For a missing lock or network, fix the prerequisite rather than marking a gate passed.

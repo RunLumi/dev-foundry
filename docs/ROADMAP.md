@@ -78,3 +78,6 @@ Choose one vertical slice, benchmark it against the current alternative, and pro
 ## Immediate next action
 
 Run the dependency-free diagnostics and obtain the exact reason the latest CI run failed before job steps. In parallel run core checks in a trusted checkout. Once network/dependencies are available, commit the lockfile and complete the M0 gates. The next owner decision is production approval after M1 evidence, not a new tool category.
+
+## Execution artifacts
+Use `npm run release:check` as the standard automated M0/M1 candidate check after committing the lockfile. See `artifacts/release-check.json` for the exact candidate and first failed gate. Use [VALIDATION](VALIDATION.md) for reference tasks and the independent developer study. Commit only anonymized, consented aggregate research findings; do not invent evidence or upload private inputs.

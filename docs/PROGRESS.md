@@ -5,7 +5,7 @@
 - Baseline head before this strategy update: e77c2a94c6a2d30a0d4b8a62a684c39ed41340ae.
 - 62 tools authored, nine public scenarios, CLI, experimental local MCP (24 tools), opt-in PWA and global launcher. Not production-certified.
 - Evidence: 24 OpenAPI regression tests were previously run in Node 22 against matching source. Other authoring-runtime assertions are not full integrated tests.
-- Latest checked CI run 49141274598: failure; job 151166542377 returned no steps, log download returned BlobNotFound. Exact cause unknown.
+- Latest checked pre-strategy CI run 49141274598: failure; job 151166542377 returned no steps, log download returned BlobNotFound. Exact cause unknown.
 - package-lock.json absent in the observed repository; full clean install, full browser tests, production deploy and real user adoption unverified.
 - New strategy: freeze new feature families until M1. Focus on JSON/Data, API/Network, AI cost/memory and release quality. See ROADMAP for exact gates and GROWTH for measurement.
 - Next maintainer action: run core verification and manual runner diagnostic, obtain owner-side CI diagnosis if needed, generate/review/commit lockfile and reproduce full tests. No production deployment or source visibility change performed.
@@ -54,3 +54,6 @@ Added two local HAR tools (62 catalog entries), with explicit missing-data cover
 
 ## Global keyboard launcher
 Added a global tool finder on every page with Ctrl/Command+K, developer-language aliases, ranked matches, keyboard navigation and accessible native dialog. Ten pure ranking and catalog checks passed in the authoring JS runtime. Search terms stay local; the launcher only fetches the public catalog. Browser integration test added, not yet executed. The existing offline pack includes catalog.json.
+
+## Executable release and validation pass — 2026-12-14
+Confirmed strategy commit aa353933189cbb4007bc79e692724b3f5543c0d0 on main. Subsequent run 49141799731 also failed; root cause remains unknown. Added a fail-closed automated release gate, wired deploy to it, and created a reference developer task and research playbook. Seven new release-policy tests and the existing 24 OpenAPI tests passed in Node 22.16.0 in an isolated local working copy (31/31). The release-check CLI also reported a blocked preflight in that partial checkout, as intended. GitHub DNS resolution failed from the local runtime, so the full dependency/build/browser pipeline could not run. The tested gate source and tests are matched against the committed Git blobs. Next: owner-side runner diagnosis and reviewed lockfile; no net-new tool families until M1.
