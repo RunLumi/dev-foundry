@@ -40,3 +40,7 @@ Use `node src/cli.mjs` for clean machine-readable stdout. OpenAPI exit codes: 0 
 ## Reproducible engineering lab
 
 Visit `/dev/scenarios/` for curated examples. `/dev/scenarios.json` exposes their public fixture inputs and expected results for agents and educators. Example links contain only a known scenario ID, never user-supplied values. Run `npm test` to verify the fixtures.
+
+## Local MCP integration (experimental)
+
+Run `node src/mcp.mjs` as a local stdio server with a compatible client. It exposes 24 allowlisted engineering tools, no network listener. See [integration instructions](docs/INTEGRATIONS.md). Run `npm run verify:core` for a dependency-free subset and `npm run doctor` to inspect local prerequisites. Full browser CI remains mandatory.

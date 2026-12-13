@@ -15,3 +15,6 @@ Upgraded cost to itemized spending, budget and sensitivity; memory sizing to exp
 
 ## Reproducible public engineering lab
 Added nine curated public scenarios with explicit input and expected values, an indexable example library, machine-readable fixture catalog, and safe links restricted to built-in scenario identifiers. Modified inputs hide example-sharing affordance. Added fixture integrity and result assertions plus browser tests. These new browser/Node tests are authored, not yet executed in CI. No private user content is embedded in scenario links.
+
+## v0.3.0 agent integration
+Added a local stdio MCP server with a curated 24-tool allowlist, strict schemas, structured results, bounded messages, disposable workers and explicit error handling. Fifteen protocol behavior checks passed against a mock engine during authoring; real Node process tests are authored but not yet run. Added dependency-free core verification, doctor and a manually triggered runner diagnostic workflow. Five prior GitHub Actions runs failed before exposing steps; root cause remains unconfirmed. Repository remains private; no production release.

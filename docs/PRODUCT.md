@@ -16,3 +16,6 @@ Exact tokenizers, TOML conversion, richer charts and interactive graphical edito
 
 ## v0.2 priorities
 Prefer five excellent workflows over adding more tools. Ship an independently reproducible JSON report and agent-facing CLI first. Expand with provenance-backed price and hardware benchmark datasets, exact tokenizers, professional charting, localization, and opt-in sanitized example sharing only after release and external feedback. Measure organic impressions, first successful runs, repeat usage and genuine external links. Never transmit tool inputs.
+
+## Agent interface
+24 curated local MCP tools are implemented as an experimental interface. Keep the allowlist explicit and exclude execution of arbitrary input code, secrets and network calls. No remote MCP endpoint until a separate security and demand review. Prioritize successful real-world adoption over exposing every tool.

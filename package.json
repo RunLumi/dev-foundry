@@ -1,6 +1,6 @@
 {
   "name": "lumi-dev",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,7 +13,10 @@
     "deploy": "npm test && npm run build && npm run check:static && npx wrangler@4.148.0 deploy",
     "cli": "node src/cli.mjs",
     "check:static": "node scripts/check-static.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "mcp": "node src/mcp.mjs",
+    "verify:core": "node --test tests/core.test.mjs tests/flagships.test.mjs tests/openapi.test.mjs tests/cli.test.mjs tests/mcp.test.mjs",
+    "doctor": "node scripts/doctor.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",

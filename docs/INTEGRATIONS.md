@@ -1,0 +1,26 @@
+# Local agent integration (experimental)
+
+Lumi Dev exposes 24 explicitly allowlisted deterministic tools over local stdio MCP. No HTTP listener, account, remote tool calls or credentials are required. It uses the existing engine through short-lived worker threads. No dependencies are needed for these selected engines; Node 22+ required. The transport targets protocol revision 2025-11-25, not every MCP revision or client. Full client interoperability remains to be tested.
+
+## Configure a compatible MCP client
+
+Use the absolute path to a local checkout. Example client configuration (consult the specific client's settings format):
+
+```json
+{"mcpServers":{"lumi-dev":{"command":"node","args":["/absolute/path/dev-foundry/src/mcp.mjs"]}}}
+```
+
+Run `node src/mcp.mjs` directly for stdio; do not use npm run mcp as the client command because npm may print its own banner to stdout. Tools/list publishes strict argument schemas with example defaults; calls require explicit inputs. JSON document fields are JSON strings. Results include text and structured JSON. The server does not expose JWT, secret-bearing webhook, arbitrary WASM, SQL execution, network relay or DOM tools. It supports initialize, initialized notification, ping, tools/list and tools/call. Calls are processed sequentially; timeouts are enforced in worker threads. No task, cancellation, remote transport, resources or prompts capabilities are advertised. Local worker limits are not an OS sandbox. Never send real credentials. Tool errors are returned to the caller, not written into server logs.
+
+## Evidence
+
+```sh
+npm run verify:core
+npm test
+```
+
+The dependency-free subset tests engine examples, flagship regressions, OpenAPI, CLI and MCP process behavior. The server's implementation is based on the official [transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports), [lifecycle](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) and [tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) specification pages. A passing unit test does not establish MCP conformance; test the actual client before release.
+
+## CI blocker
+
+Five prior Actions runs failed within seconds with no exposed steps or downloadable logs. Run the manually triggered **Dependency-free core diagnostics** workflow. If even its first echo step is missing, inspect organization Actions policy, runner availability, spending/billing limits and the annotation in the GitHub web UI. Do not assume code failure or disable security checks. A successful local run proves core logic only; full browser release gates still apply.

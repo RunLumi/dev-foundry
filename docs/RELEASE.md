@@ -17,3 +17,5 @@ Official Cloudflare reference: https://developers.cloudflare.com/workers/static-
 - Validate the OpenAPI CLI exit codes 0/2/3 and error code 1, and confirm incomplete checks never claim complete compatibility.
 - Test SQLite WASM, Mermaid and WebAssembly execution under the real Cloudflare CSP; test same-origin security and input privacy.
 - Do not advertise complete OpenAPI conformance, current benchmark data, or complete security isolation. Diagram rendering is still main-thread bounded, and third-party dependencies require review.
+
+- Run npm run verify:core without installing dependencies and the manual runner diagnostic before full CI. Verify MCP stdio protocol framing, strict schemas, timeouts and actual client interoperability. Do not describe this limited experimental server as full MCP conformance.
