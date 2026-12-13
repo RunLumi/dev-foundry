@@ -24,3 +24,6 @@ Added an opt-in PWA offline pack: scoped service worker, exact build-time asset 
 
 ## Daily-use navigation
 Added multiword search, category filters, keyboard shortcut, empty results state and locally pinned tools. Seven pure search and preference-policy checks passed in the authoring environment. Browser assertions were added; full verification remains pending.
+
+## OpenAPI reliability pass
+Preserve property names that happen to match documentation keywords, bound reference expansion, and flag security-scheme, callback, operation ID, response status, webhook and schema dialect changes. Eight regression fixtures added. CI verification remains pending.
