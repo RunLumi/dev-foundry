@@ -57,3 +57,6 @@ Compare two JSON documents with `json-diff`; download forward and reverse patche
 ## Work with real project files
 
 Multiline fields accept local UTF-8 files up to 1 MB. Compare views use two columns on wide screens. Ctrl/Command+Enter runs the current inputs; editing cancels pending results and invalidates exports. OpenAPI accepts JSON and YAML (YAML aliases are excluded). Compare two files directly using `node src/cli.mjs compare old.yaml new.yaml` after installing dependencies. No uploads, remote reference retrieval or input-bearing links.
+
+## Network workbench
+Open a browser-exported HAR in `har-analyzer`, or compare captures with `har-comparison`. Reports omit paths, query strings, header and body contents; hostnames can still be sensitive. Both tools run locally and are available through the CLI. Match conditions when comparing captures; missing data is never treated as zero.

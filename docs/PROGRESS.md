@@ -36,3 +36,6 @@ JSON Diff now generates replay-verified forward and reverse RFC 6902 patches. Ad
 
 ## Real project workflows
 Added local UTF-8 file import and clear actions across multiline fields, desktop comparison layouts, Ctrl/Command+Enter, stale-result invalidation, YAML OpenAPI inputs and a two-file CLI comparison command. Added integration and privacy fixtures. These integration changes are authored but not yet executed in Node/browser CI; no claim of passing tests or full release readiness.
+
+## v0.6.0 Network workbench
+Added two local HAR tools (62 catalog entries), with explicit missing-data coverage, latency percentiles, HTTP error denominators, concurrency, origin grouping and before/after comparison. 25 behavioral checks passed directly in the authoring JS runtime. Node regression tests added but not yet run in integrated CI. No production release.

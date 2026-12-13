@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {analyzeHar,compareHar} from '../src/network-workbench.mjs';
+const entry=(t,s,offset=0,h=100,b=200,url="https://example.com/api?secret=PRIVATE")=>({startedDateTime:new Date(Date.UTC(2026,0,1)+offset).toISOString(),time:t,request:{method:"GET",url,headers:[{name:"Authorization",value:"PRIVATE"}]},response:{status:s,headersSize:h,bodySize:b,content:{text:"PRIVATE"}},timings:{wait:t,ssl:-1}});
+const har=entries=>({log:{version:"1.2",entries}});
+
+test('coverage, errors, latency, concurrency and privacy',()=>{const a=analyzeHar(har([entry(100,200),entry(200,500,50),entry(300,0,100,-1,-1)]));assert.equal(a.requestCount,3);assert.equal(a.httpErrorPercent,50);assert.equal(a.statusZero,1);assert.equal(a.p50Ms,200);assert.equal(a.p95Ms,300);assert.equal(a.knownResponseBytes,600);assert.equal(a.responseSizeSamples,2);assert.equal(a.captureSpanMs,400);assert.equal(a.activeRequestTimeMs,400);assert.equal(a.peakConcurrentRequests,2);assert.ok(!JSON.stringify(a).includes('PRIVATE'))});
+test('disjoint intervals and boundary',()=>{const a=analyzeHar(har([entry(100,200),entry(100,304,100),entry(50,200,300)]));assert.equal(a.captureSpanMs,350);assert.equal(a.activeRequestTimeMs,250);assert.equal(a.peakConcurrentRequests,1)});
+test('invalid measurements stay unknown',()=>{const a=analyzeHar(har([null,entry(-1,700,0,-1,-1)]));assert.equal(a.excludedEntries,1);assert.equal(a.p95Ms,null);assert.equal(a.knownResponseBytes,null);assert.equal(a.httpErrorPercent,null);assert.throws(()=>analyzeHar({}));assert.throws(()=>analyzeHar(har(Array(5001).fill(null))))});
+test('credentials and URL path excluded',()=>{const a=analyzeHar(har([entry(10,200,0,1,2,'https://user:password@example.com:443/private?key=SECRET')]));assert.equal(a.slowest[0].origin,'https://example.com');for(const s of ['password','/private','SECRET','Authorization'])assert.ok(!JSON.stringify(a).includes(s))});
+test('comparison deltas and zero baseline',()=>{const a=compareHar({before:har([entry(100,200)]),after:har([entry(80,200)])});assert.equal(a.comparisons.find(x=>x.metric==='p95Ms').delta,-20);assert.equal(compareHar({before:har([]),after:har([entry(80,200)])}).comparisons[0].percentChange,null)});

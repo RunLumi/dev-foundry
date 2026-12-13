@@ -1,6 +1,6 @@
 {
   "name": "lumi-dev",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -15,7 +15,7 @@
     "check:static": "node scripts/check-static.mjs",
     "test:e2e": "playwright test",
     "mcp": "node src/mcp.mjs",
-    "verify:core": "node --test tests/core.test.mjs tests/flagships.test.mjs tests/openapi.test.mjs tests/cli.test.mjs tests/mcp.test.mjs tests/local-policy.test.mjs tests/navigation-policy.test.mjs tests/data-workbench.test.mjs",
+    "verify:core": "node --test tests/core.test.mjs tests/flagships.test.mjs tests/openapi.test.mjs tests/cli.test.mjs tests/mcp.test.mjs tests/local-policy.test.mjs tests/navigation-policy.test.mjs tests/data-workbench.test.mjs tests/network-workbench.test.mjs",
     "doctor": "node scripts/doctor.mjs"
   },
   "devDependencies": {
