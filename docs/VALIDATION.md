@@ -48,3 +48,6 @@ Use participant codes, not names, in the repository. Do not commit raw research 
 Start with ten independent observed tasks; target at least eight unaided successes. Investigate any incorrect result even if users liked the interface. Fix the three most consequential repeated frictions before feature expansion. Aim for at least three of ten consenting testers completing another genuine task within 14 days; missing follow-up stays unknown. Compare time only on tasks completed correctly, report sample sizes and both failure counts. Do not infer population-wide adoption from a small cohort.
 
 Weekly review: choose the bottleneck with highest observed impact. If two focused iterations fail to improve completion or repeat use, narrow the target job or change distribution before building another category. The founder owns recruitment and follow-up; engineering owns defects and retests.
+
+## Task discovery validation
+Start from the homepage, choose a workflow by job rather than tool name, find the correct comparison or inspection tool, execute a realistic fixture, and export the intended artifact. Record whether the developer found the correct starting point without help, along with task success and time. Verify workflow links and offline availability in the actual build. A passing navigation test is not evidence of real-user adoption.

@@ -1,6 +1,8 @@
 import {readFile,readdir,stat} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {catalog} from '../src/registry.mjs';
+import {workflows,validateWorkflows,workflowsFor} from '../src/workflows.mjs';
+validateWorkflows(catalog);
 const dir=new URL('../dist/',import.meta.url),read=p=>readFile(new URL(p,dir),'utf8');
 const sitemap=await read('sitemap.xml');
 const urls=new Set();
@@ -13,3 +15,9 @@ for(const p of ['scenarios/index.html','scenarios.json'])assert.ok((await stat(n
 assert.ok(sitemap.includes('https://runlumi.app/dev/scenarios/'));
 
 const manifest=JSON.parse(await read('manifest.webmanifest'));assert.equal(manifest.scope,'/dev/');assert.equal(manifest.start_url,'/dev/');const offline=JSON.parse(await read('offline-release.json'));assert.ok(offline.bytes>0&&offline.bytes<=60*1024*1024);for(const p of ['sw.js','icon-192.png','icon-512.png'])assert.ok((await stat(new URL(p,dir))).size>0,p);
+
+const workflowHtml=await read('workflows/index.html');
+const homeHtml=await read('index.html');
+assert.ok(sitemap.includes('https://runlumi.app/dev/workflows/'));
+for(const w of workflows){assert.ok(workflowHtml.includes('id="'+w.id+'"'));assert.ok(homeHtml.includes('/dev/workflows/#'+w.id));for(const id of [...w.steps.map(s=>s.tool),...w.supporting]){assert.ok(workflowHtml.includes('href="/dev/'+id+'/"'));assert.ok((await read(id+'/index.html')).includes('/dev/workflows/#'+w.id));}}
+console.log('Validated '+workflows.length+' task-oriented workflows');

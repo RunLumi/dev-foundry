@@ -68,3 +68,7 @@ Open the global tool finder from any page with Ctrl/Command+K. Search using real
 ## Release candidate verification
 
 After generating and committing a reviewed lockfile, run `npm run release:check` from a clean trusted checkout. The command fails closed on missing prerequisites, runs automated checks in order, and writes `artifacts/release-check.json`. Manual release review and production smoke checks remain mandatory. See [developer task validation](docs/VALIDATION.md).
+
+## Start with a task
+
+`/dev/workflows/` guides JSON/data debugging, API/network checks, AI workload sizing, reliability analysis and database work. Each guide links existing tools and describes an actionable outcome and limits. Inputs are not passed between tools; use explicit local imports/exports. Workflow references are validated at build time.

@@ -81,3 +81,6 @@ Run the dependency-free diagnostics and obtain the exact reason the latest CI ru
 
 ## Execution artifacts
 Use `npm run release:check` as the standard automated M0/M1 candidate check after committing the lockfile. See `artifacts/release-check.json` for the exact candidate and first failed gate. Use [VALIDATION](VALIDATION.md) for reference tasks and the independent developer study. Commit only anonymized, consented aggregate research findings; do not invent evidence or upload private inputs.
+
+## Next executable handoff
+The next owner-controlled step is to restore one network-enabled trusted checkout or working GitHub runner. Generate the actual lockfile; run `npm run release:check` and retain the first failure and evidence. Only then address the actual failing dependency or browser test. While blocked, work on existing workflow completeness, not more tool families or roadmap layers. The task-oriented `/dev/workflows/` hub connects the existing five workflows; verify its links, sitemap, offline inclusion and flagship task completion during M1.

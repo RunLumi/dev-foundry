@@ -47,3 +47,6 @@ A change is implemented when committed. It is verified only at the level actuall
 
 ## Executable release gate
 Run `npm run release:check` from a clean trusted candidate with a committed lockfile. It runs the ordered automated gates and writes `artifacts/release-check.json` with commit, command outcomes and blockers. Preserve evidence. `automated-passed` is not production approval; manual review and live smoke tests remain mandatory. For a missing lock or network, fix the prerequisite rather than marking a gate passed.
+
+## Task-first product navigation
+Use `src/workflows.mjs` as the validated source of public workflow paths and related tools. A workflow must lead to a useful developer outcome, not be a marketing category. Keep artifact transfer explicit and local. Do not rewrite strategy on repeated continuation requests unless new evidence changes a decision: advance the current gate, fix an observed issue, or identify the specific owner action needed to unblock it.
