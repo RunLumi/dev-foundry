@@ -19,3 +19,6 @@ Prefer five excellent workflows over adding more tools. Ship an independently re
 
 ## Agent interface
 24 curated local MCP tools are implemented as an experimental interface. Keep the allowlist explicit and exclude execution of arbitrary input code, secrets and network calls. No remote MCP endpoint until a separate security and demand review. Prioritize successful real-world adoption over exposing every tool.
+
+## Daily-use workflow
+Make JSON debugging a complete local workflow: inspect exact paths, compare payloads, create machine-readable patches, replay changes, reverse them, and export an artifact for review. Favor interoperable outputs over one-off visual transformations.

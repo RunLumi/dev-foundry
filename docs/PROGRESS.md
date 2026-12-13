@@ -30,3 +30,6 @@ Preserve property names that happen to match documentation keywords, bound refer
 
 ## OpenAPI correctness and local runtime verification
 Added explicit review flags for malformed path/operation definitions, missing responses, invalid parameter lists, dynamic reference constructs, operation metadata and root security/server changes. Improved media/encoding and optional parameter reporting, and corrected array-type equality. The comparator and 24 regression tests were exercised with Node 22.16.0 in a local isolated working copy. Full repo dependency install and browser tests remain blocked by network/runner access.
+
+## v0.5.0 — practical JSON workbench
+JSON Diff now generates replay-verified forward and reverse RFC 6902 patches. Added JSON Patch and JSON Pointer tools (60 total), local CLI support through the shared registry, and separate patch/document export buttons. 28 behavioral assertions passed in the authoring JavaScript runtime. Added Node regression tests; full integrated build and Playwright verification remain pending. The existing MCP JSON diff now uses the upgraded engine; new tools remain outside the explicit MCP allowlist. No production deployment.
