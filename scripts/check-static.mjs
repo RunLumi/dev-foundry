@@ -11,3 +11,5 @@ console.log('Static release checks passed for '+catalog.length+' tool pages');
 
 for(const p of ['scenarios/index.html','scenarios.json'])assert.ok((await stat(new URL(p,dir))).size>0,p);
 assert.ok(sitemap.includes('https://runlumi.app/dev/scenarios/'));
+
+const manifest=JSON.parse(await read('manifest.webmanifest'));assert.equal(manifest.scope,'/dev/');assert.equal(manifest.start_url,'/dev/');const offline=JSON.parse(await read('offline-release.json'));assert.ok(offline.bytes>0&&offline.bytes<=60*1024*1024);for(const p of ['sw.js','icon-192.png','icon-512.png'])assert.ok((await stat(new URL(p,dir))).size>0,p);

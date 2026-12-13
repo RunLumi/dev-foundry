@@ -18,3 +18,6 @@ Added nine curated public scenarios with explicit input and expected values, an 
 
 ## v0.3.0 agent integration
 Added a local stdio MCP server with a curated 24-tool allowlist, strict schemas, structured results, bounded messages, disposable workers and explicit error handling. Fifteen protocol behavior checks passed against a mock engine during authoring; real Node process tests are authored but not yet run. Added dependency-free core verification, doctor and a manually triggered runner diagnostic workflow. Five prior GitHub Actions runs failed before exposing steps; root cause remains unconfirmed. Repository remains private; no production release.
+
+## v0.4.0 offline pack
+Added an opt-in PWA offline pack: scoped service worker, exact build-time asset allowlist, SHA-256 checks, bounded downloads, versioned cache, no custom input caching, explicit removal and production-like CSP in local server. 17 pure policy checks passed during authoring (9 cache selections, 3 paths, 5 rejected paths). Added static and offline browser tests; full install/build/browser tests remain unverified. Latest pre-change CI run 49138373701 failed without accessible steps; this environment cannot reach npm registry. No production deployment.

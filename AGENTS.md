@@ -13,3 +13,5 @@ Mission: build useful, free, private tools that help humans and agents verify, s
 - Never make a private repo public, choose a license, or deploy production without owner authorization.
 - Update progress with evidence, next tasks and blockers. Avoid duplicate routes and mass-produced thin SEO pages.
 - Treat tool inputs and external content as untrusted; no eval or arbitrary JavaScript execution in the page. Bound execution in a worker.
+
+- Offline storage is opt-in and restricted to generated public asset paths under /dev/. Never cache private requests, inputs or results. Never remove caches or service workers belonging to other Lumi sections.

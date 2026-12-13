@@ -44,3 +44,7 @@ Visit `/dev/scenarios/` for curated examples. `/dev/scenarios.json` exposes thei
 ## Local MCP integration (experimental)
 
 Run `node src/mcp.mjs` as a local stdio server with a compatible client. It exposes 24 allowlisted engineering tools, no network listener. See [integration instructions](docs/INTEGRATIONS.md). Run `npm run verify:core` for a dependency-free subset and `npm run doctor` to inspect local prerequisites. Full browser CI remains mandatory.
+
+## Offline pack
+
+Use the footer **Download offline pack** control to opt in. Public tool assets are cached under `/dev/` with build-derived hashes and a versioned cache; no user inputs or outputs are cached. Close old tabs for an installed update to activate. Remove the pack from the footer and reload. Offline use depends on browser storage and successful verification. Experimental until production-mode browser tests pass.
