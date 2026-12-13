@@ -51,3 +51,6 @@ Weekly review: choose the bottleneck with highest observed impact. If two focuse
 
 ## Task discovery validation
 Start from the homepage, choose a workflow by job rather than tool name, find the correct comparison or inspection tool, execute a realistic fixture, and export the intended artifact. Record whether the developer found the correct starting point without help, along with task success and time. Verify workflow links and offline availability in the actual build. A passing navigation test is not evidence of real-user adoption.
+
+## Report usability
+For A02 and N01, require review-needed findings and missing measurements to be visible without opening raw JSON. For JSON and HAR comparisons, ask the participant to locate a specific change and export a useful table. Verify full JSON values remain intact, preview limits are explicit, and CSV export is clearly a convenience format. Record whether they can explain the result's limitations correctly.

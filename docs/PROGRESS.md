@@ -63,3 +63,6 @@ Latest observed baseline f4170c855e400f4c8b75479b4fdd0659a05e20c9, CI run 491423
 
 ## Shared coding-agent contract
 Added CLAUDE.md as a relative Git symlink to AGENTS.md; documented the single-source policy and symlink checkout fallback. No production deployment or visibility change.
+
+## Shared result workbench — 2026-12-14
+Improved existing report workflows: visible uncertainty notices, bounded cell/table/raw JSON previews, full per-table CSV exports with formula-like text neutralization, complete bounded JSON export, worker-side result serialization limit (8 million characters), and controlled rendering errors. Seven new result-helper tests plus 37 existing isolated tests passed (44/44) in Node 22.16.0. Tests cover serialization, limits, warnings, complete column selection and CSV escaping/neutralization. Actual browser integration and full build remain unverified; new Playwright fixtures are authored, not executed. No new tools, deployment, or change to release gates. Network access and missing lockfile remain the M0 blocker.

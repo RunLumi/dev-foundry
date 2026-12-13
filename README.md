@@ -76,3 +76,7 @@ After generating and committing a reviewed lockfile, run `npm run release:check`
 ## Coding agents
 
 `AGENTS.md` is the shared execution contract. `CLAUDE.md` is a symbolic link to it so Claude Code and other coding agents follow identical instructions. On systems that check out Git symlinks as text files, read `AGENTS.md` directly rather than creating divergent instructions.
+
+## Useful reports
+
+Results surface warnings and missing data before details. Large reports show bounded previews; full bounded JSON remains available to copy or download. Tabular sections can be exported as CSV for analysis; formula-like text is prefixed for spreadsheet safety, so use JSON when exact values and types matter. Browser reports are limited to 8 million serialized characters; reduce the input if the result is too large. Review any export for sensitive data before sharing.

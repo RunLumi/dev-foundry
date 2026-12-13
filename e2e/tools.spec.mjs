@@ -23,3 +23,19 @@ test('OpenAPI YAML compares files in browser',async({page})=>{await page.goto('/
 test('global launcher finds developer intent from any tool',async({page})=>{const requests=[];page.on('request',r=>requests.push(r.url()));await page.goto('/dev/json-patch/');await page.locator('#launcher-open').click();await expect(page.locator('#tool-launcher')).toBeVisible();await expect(page.locator('#launcher-results a').first()).toBeVisible();await page.locator('#tool-launcher input').fill('gpu vram');await expect(page.locator('#launcher-results a').first()).toContainText('Local LLM Hardware');await page.locator('#tool-launcher input').press('Enter');await expect(page).toHaveURL(/\/dev\/local-llm-hardware\/$/);expect(requests.every(url=>!url.includes('gpu%20vram'))).toBeTruthy()});
 
 test('task-oriented discovery connects real workflow steps',async({page})=>{await page.goto('/dev/');await page.getByRole('link',{name:/Debug JSON and data/}).click();await expect(page).toHaveURL(/\/dev\/workflows\/#json-data$/);const workflow=page.locator('#json-data');await expect(workflow.getByRole('link',{name:'JSON Diff & Patch Generator'})).toBeVisible();await workflow.getByRole('link',{name:'JSON Diff & Patch Generator'}).click();await expect(page).toHaveURL(/\/dev\/json-diff\/$/);await expect(page.locator('.workflow-membership')).toContainText('Debug JSON and data');await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete');await expect(page.locator('#download-patch')).toBeVisible()});
+
+test('network report surfaces uncertainty and exports full CSV locally',async({page})=>{
+ await page.goto('/dev/har-analyzer/');
+ const capture={log:{version:'1.2',entries:[{time:100,startedDateTime:'2026-01-01T00:00:00Z',request:{method:'GET',url:'https://example.com/private?token=TEST_PRIVATE'},response:{status:500,headersSize:-1,bodySize:-1},timings:{wait:90}}]}};
+ await page.locator('#field-har').fill(JSON.stringify(capture));
+ await page.getByRole('button',{name:'Run locally'}).click();
+ await expect(page.locator('#status')).toContainText('Complete');
+ await expect(page.locator('.result-notice')).toContainText('Incomplete response-size coverage');
+ const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download origins CSV',exact:true}).click()]);
+ expect(file.suggestedFilename()).toBe('har-analyzer-origins.csv');
+ expect(await page.locator('#output').textContent()).not.toContain('TEST_PRIVATE');
+});
+test('editing invalidates report CSV and other exports',async({page})=>{
+ await page.goto('/dev/json-diff/');await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete');await expect(page.getByRole('button',{name:'Download changes CSV',exact:true})).toBeVisible();
+ await page.locator('#field-after').fill('{}');await expect(page.getByRole('button',{name:'Download changes CSV',exact:true})).toHaveCount(0);await expect(page.locator('#download')).toBeDisabled();
+});
