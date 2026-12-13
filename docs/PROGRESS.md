@@ -1,4 +1,16 @@
-# Progress — 2026-12-13
+# Progress — current checkpoint (2026-12-14)
+
+**Current milestone: M0 — reproducibility.** This is the authoritative current state; historical entries below are implementation history, not completion claims.
+
+- Baseline head before this strategy update: e77c2a94c6a2d30a0d4b8a62a684c39ed41340ae.
+- 62 tools authored, nine public scenarios, CLI, experimental local MCP (24 tools), opt-in PWA and global launcher. Not production-certified.
+- Evidence: 24 OpenAPI regression tests were previously run in Node 22 against matching source. Other authoring-runtime assertions are not full integrated tests.
+- Latest checked CI run 49141274598: failure; job 151166542377 returned no steps, log download returned BlobNotFound. Exact cause unknown.
+- package-lock.json absent in the observed repository; full clean install, full browser tests, production deploy and real user adoption unverified.
+- New strategy: freeze new feature families until M1. Focus on JSON/Data, API/Network, AI cost/memory and release quality. See ROADMAP for exact gates and GROWTH for measurement.
+- Next maintainer action: run core verification and manual runner diagnostic, obtain owner-side CI diagnosis if needed, generate/review/commit lockfile and reproduce full tests. No production deployment or source visibility change performed.
+
+## Historical implementation log
 
 36 initial tools plus 22 additional MVPs (58 total) authored. First batch: 11 regression cases and 32 examples exercised during authoring; not a full runtime test. Second batch: added local SQLite WASM, schema validation, Mermaid, YAML and offline inspectors. Unit and browser tests cover example runs and selected regression cases; CI results pending. Dependency lockfile, production deployment, comprehensive correctness/security testing and product-depth work remain. No fake live measurements or placeholders represented as completed production products.
 

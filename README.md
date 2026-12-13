@@ -1,6 +1,8 @@
 # Lumi Dev
 
-**Verify what AI builds.** Free, private, instant engineering tools. Browser-first, no accounts, no runtime API.
+**Inspect reality. Verify what AI builds.** Free, private developer workbench. Browser-first, no accounts, no runtime API.
+
+**Status:** 62 implemented tools; release verification is in progress. No production-readiness or adoption claim. See [current checkpoint](docs/PROGRESS.md).
 
 Canonical website: https://runlumi.app/dev/
 
@@ -22,7 +24,7 @@ Visit http://127.0.0.1:4173/dev/. Build static assets with `npm run build`. Each
 Cloudflare Workers Static Assets using `assets.base_path = "/dev"` (Wrangler 4.148.0 or later). Requires an authorized Cloudflare account with the runlumi.app zone and proxied DNS. Check other Worker routes, redirect /dev to /dev/ at the root, add /dev/sitemap.xml to the root sitemap index, and run release smoke tests. `npm run deploy` is manual; no production credentials are included.
 
 ## Scope
-See [product plan](docs/PRODUCT.md), [release gates](docs/RELEASE.md) and [progress](docs/PROGRESS.md). No licensing or visibility change made; owner decides whether to publish source. Tool descriptions are not production certifications.
+See [product strategy](docs/PRODUCT.md), [execution roadmap](docs/ROADMAP.md), [release gates](docs/RELEASE.md), [growth and measurement](docs/GROWTH.md), and [progress](docs/PROGRESS.md). The roadmap's first incomplete milestone governs development. No licensing or visibility change made; owner decides whether to publish source. Tool descriptions are not production certifications.
 
 ## CLI for developers and agents
 

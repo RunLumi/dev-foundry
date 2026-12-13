@@ -1,19 +1,45 @@
-# Lumi Dev Foundry
+# Lumi Dev Foundry — execution contract
 
-Read README.md, docs/PRODUCT.md, docs/RELEASE.md, and docs/PROGRESS.md before changing code.
+## Outcome
 
-Mission: build useful, free, private tools that help humans and agents verify, simulate, measure and inspect. Real utility and trust beat tool count. No fake measurements, live-price claims, or placeholder tools masquerading as complete products.
+Make Lumi Dev the fastest trusted way for software engineers to inspect, compare, measure, simulate and verify real engineering artifacts, including AI-generated work.
 
-## Invariants
-- Production URLs are https://runlumi.app/dev/<slug>/; build independent static HTML.
-- Inputs stay local. No account, backend, tracking SDK, storage of secrets, remote scripts or input-bearing share URLs.
-- Use deterministic, tested computation; distinguish model assumptions from observed results.
-- Include an example, validation, documented limits, error states, accessible labels, mobile layout, and export where safe.
-- Run unit and browser tests; do not mark released until tests pass and production smoke checks succeed.
-- Never make a private repo public, choose a license, or deploy production without owner authorization.
-- Update progress with evidence, next tasks and blockers. Avoid duplicate routes and mass-produced thin SEO pages.
-- Treat tool inputs and external content as untrusted; no eval or arbitrary JavaScript execution in the page. Bound execution in a worker.
+Earn repeat use and unsolicited recommendations. Do not optimize for tool count, code volume, stars, or impressive-looking roadmaps. No claim that every developer needs every tool.
 
-- Offline storage is opt-in and restricted to generated public asset paths under /dev/. Never cache private requests, inputs or results. Never remove caches or service workers belonging to other Lumi sections.
+## Read before work
 
-- Local preferences may contain tool slugs only, never user input or output. Validate pinned slugs against the public catalog before rendering links.
+- [PRODUCT](docs/PRODUCT.md): positioning, users, scope and decision rules.
+- [ROADMAP](docs/ROADMAP.md): ordered milestones, owners, evidence and stop conditions.
+- [RELEASE](docs/RELEASE.md): mandatory technical and manual acceptance gates.
+- [GROWTH](docs/GROWTH.md): ethical distribution, measurable adoption and privacy.
+- [PROGRESS](docs/PROGRESS.md): latest checkpoint and historical evidence.
+
+The current checkpoint overrides historical plans. The code and actual test results override aspirational documentation.
+
+## Work protocol
+
+1. Inspect current branch, changes, failures and checkpoint. Choose the first incomplete milestone and its highest-impact task.
+2. Define the user job and observable acceptance test. Prefer a small vertical slice that works end to end over a new framework or category.
+3. Implement, test, and fix. For a computation change use independent expected values, edge cases, invalid input and resource bounds. For a UI change test the actual user workflow. Never treat written tests, authoring-runtime checks or mocks as a successful production build.
+4. Record the exact commit, commands, results, unresolved blockers and next action in PROGRESS.md. Preserve failures and uncertainty. Do not fabricate feedback or measurements.
+5. Commit small coherent changes without overwriting concurrent work. Continue to the next unblocked task; when blocked by external access, state the exact owner action, provide reproducible commands, and do useful bounded work only. Do not repeatedly retry a failing runner without new diagnostic evidence.
+
+## Priority and scope
+
+P0 is a verified release of existing tools and three recurring workflows: JSON/Data, API/Network, AI cost/memory. Systems and SQLite support these workflows. The current 62-tool catalog is implementation inventory, not a release certification.
+
+Until milestone M1 is passed, freeze net-new tools, remote services, IDE extensions, new runtimes, translations and speculative data pipelines. Fix correctness, security, editor usability, dependency reproducibility and deployment first. A failing peripheral tool may be excluded only by an explicit, tested release-scope change; never hide a failure by weakening tests. After M1, expand only against observed repeated demand and a measurable improvement over a user's current workflow.
+
+## Non-negotiables
+
+- Browser-first, free core, no required account, no runtime backend for computation. Prefer native browser/Node capabilities and small dependencies. Shared engines for browser and CLI; MCP uses an explicit safe allowlist.
+- Inputs, filenames, tokens, secrets, raw queries and results stay on-device by default. No telemetry SDK, tracking identifiers or input-bearing share links. Optional aggregate or consented research requires owner approval and the privacy plan in GROWTH.
+- URL paths are not an origin security boundary. Treat imported data as untrusted. No eval, arbitrary JS execution, remote reference fetching or network relays; bound CPU, input, output and memory. Review dependency supply chain and CSP. Never expose secret-bearing or arbitrary execution tools through MCP.
+- All production URLs use https://runlumi.app/dev/<slug>/. Build indexable static HTML, canonical URLs, real examples, useful limitations and related workflows. No thin pages or fake benchmarks, prices, testimonials or usage.
+- Every exposed tool has an actionable result, understandable errors, keyboard access, responsive UI and safe exports when useful. Exact measurements, estimates and simulation assumptions are clearly distinguished.
+- Offline caching is opt-in, scoped to generated public /dev/ assets, never inputs or results. Local preferences contain validated tool slugs only.
+- No unapproved production deployment, source publication, license choice, paid service, external outreach, or changes to other Lumi applications. Document the exact needed approval.
+
+## Definition of done
+
+A change is implemented when committed. It is verified only at the level actually tested. It is released only after all applicable automated and manual release gates pass against the exact release candidate, deployment is authorized, and production smoke checks pass. A tool is valuable only when real users can finish real jobs; adoption is unknown until measured.

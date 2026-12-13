@@ -1,4 +1,39 @@
-# Release gates
+# Release gates — authoritative acceptance checklist
+
+A green authoring-runtime check, generated test file or passing isolated engine test is not a production release. Every release candidate has a commit SHA, scope, date, test evidence, known limitations, owner approval, and post-deploy result. Automated gates are necessary, not sufficient.
+
+## Gate sequence
+
+1. **Reproducibility:** Node 22+, committed lockfile from successful dependency installation, clean trusted checkout, npm ci. Audit dependencies and licensing. No credentials in repo.
+2. **Automated checks:** npm run verify:core, npm test, npm run build, npm run check:static, Playwright suite. Preserve stdout/report and failures. Fix rather than skip. Re-run against the exact candidate.
+3. **Quality and security:** independent fixtures, invalid/boundary cases, input/output/resource bounds, local-only data flow, real CSP and shared-origin review. Review all exposed tools and flagship browser workflows.
+4. **Manual review:** keyboard-only, mobile, representative Chromium/Firefox/WebKit or real Safari, actual file imports, safe exports, errors, offline installation/update/removal. Verify measured task time and honest methodology. Document failures and supported browsers.
+5. **Deployment:** owner approval, confirmed Cloudflare route and rollback target; deploy only verified scope. Verify actual HTTPS/404/redirect/sitemap/canonical/CSP/assets and production flagship scenarios. Record exact commit and evidence. If critical failure, roll back and record; do not claim launch.
+6. **Discovery:** submit sitemap via root index and Search Console after production verification. No claim of indexing before observed.
+
+## Local verification
+
+```sh
+npm run doctor
+npm run verify:core
+# First successful dependency install only, then review and commit lockfile:
+npm install
+# After the lockfile is committed:
+npm ci
+npm test
+npm run build
+npm run check:static
+npx playwright install chromium
+npm run test:e2e
+```
+
+On a trusted checkout, install browser binaries before running Playwright. A clean machine or CI must reproduce the locked dependencies. For additional browsers use Playwright projects or explicitly record manual evidence. Do not deploy while CI is red without an equivalent recorded successful release run and owner review of the CI blocker.
+
+## CI recovery
+
+Latest checked run: https://github.com/RunLumi/dev-foundry/actions/runs/49141274598 — failure, no job steps; job log endpoint returned BlobNotFound. Root cause unknown. Run manual Dependency-free core diagnostics. Inspect runner availability, organization/repository policy, billing/spending and UI annotations; those may require the owner. If diagnostics cannot start, use a trusted network-enabled local checkout. Record exact failure and successful equivalent checks. Do not disable checks or assume code is correct.
+
+## Tool-specific and infrastructure gates
 
 - npm test and npm run build pass; Playwright examples and mobile checks pass.
 - Review every computation against known fixtures; verify edge cases, invalid inputs, bounds and timeout behavior.
