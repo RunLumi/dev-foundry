@@ -1,5 +1,6 @@
 import {mkdir,writeFile,copyFile,rm} from 'node:fs/promises';
 import {catalog} from '../src/registry.mjs';
+import {build as bundle} from 'esbuild';
 const base='/dev/', origin='https://runlumi.app', dist=new URL('../dist/',import.meta.url);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const attr=esc;
@@ -17,6 +18,7 @@ for(const t of catalog){const related=catalog.filter(x=>x.id!==t.id&&x.category=
 await put('about/index.html',page({title:'About Lumi Dev',description:'Privacy, scope and methodology of Lumi Dev.',path:base+'about/',body:'<h1>About Lumi Dev</h1><p>Free, local-first engineering utilities. No accounts, analytics SDK, uploads or runtime API. Tools execute in a dedicated browser worker; inputs are not persisted. Tool links contain no input values. Exporting results may expose sensitive content, so review before sharing.</p><h2>Limits</h2><p>Simulations model stated assumptions. Calculators use user-supplied values, not live market data. Validators cover documented checks, not full production certification. Hosting infrastructure may retain ordinary HTTP request logs. Other applications on runlumi.app share the same browser origin; paths are not a security boundary.</p><h2>Accessibility</h2><p>Keyboard-friendly forms, responsive layouts, and light/dark themes. Report issues through RunLumi.</p>'}));
 await put('404.html',page({title:'Tool not found — Lumi Dev',description:'Find engineering tools.',path:base+'404/',noindex:true,body:'<h1>Tool not found</h1><p><a href="/dev/">Browse all tools</a></p>'}));
 await put('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[base,base+'about/',...catalog.map(t=>link(t.id))].map(p=>'<url><loc>'+esc(origin+p)+'</loc></url>').join('')+'</urlset>');
-await put('_headers',"/dev/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n");
-for(const name of ['core.mjs','registry.mjs','worker.mjs','ui.mjs','style.css'])await copyFile(new URL('../src/'+name,import.meta.url),new URL('assets/'+name,dist));
+await put('_headers',"/dev/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n");
+await copyFile(new URL('../src/style.css',import.meta.url),new URL('assets/style.css',dist));
+await bundle({entryPoints:{ui:'src/ui.mjs',worker:'src/worker.mjs'},bundle:true,format:'esm',platform:'browser',splitting:true,outdir:'dist/assets',outExtension:{'.js':'.mjs'},chunkNames:'chunks/[name]-[hash]',target:'es2022',minify:true,loader:{'.woff2':'file','.woff':'file','.ttf':'file'}});
 console.log('Built '+catalog.length+' static tools under /dev/');

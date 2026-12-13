@@ -1,5 +1,3 @@
 # Progress — 2026-12-13
 
-Initial 36 tool engines authored. Eleven regression cases and 32 default examples were exercised in the authoring environment; Node/browser-specific cases are pending CI. Static site, UI, worker, tests, Cloudflare configuration and release documentation are included. Production deployment and live traffic are not verified.
-
-Next: run CI, fix failures, add remaining discussed tools as real implementations (see product plan), test privacy and release gates, then obtain authorized deployment. No fabricated usage or claims of production readiness.
+36 initial tools plus 22 additional MVPs (58 total) authored. First batch: 11 regression cases and 32 examples exercised during authoring; not a full runtime test. Second batch: added local SQLite WASM, schema validation, Mermaid, YAML and offline inspectors. Unit and browser tests cover example runs and selected regression cases; CI results pending. Dependency lockfile, production deployment, comprehensive correctness/security testing and product-depth work remain. No fake live measurements or placeholders represented as completed production products.

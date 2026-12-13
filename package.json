@@ -13,6 +13,14 @@
     "deploy": "npm test && npm run build && npx wrangler@4.148.0 deploy"
   },
   "devDependencies": {
-    "@playwright/test": "1.56.1"
+    "@playwright/test": "1.56.1",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.8",
+    "sql.js": "1.17.0",
+    "yaml": "2.8.1",
+    "parse5": "7.3.0",
+    "mermaid": "12.4.1"
   }
 }

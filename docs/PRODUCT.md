@@ -9,7 +9,7 @@ Growth: static landing pages for actual search intent, accurate unique descripti
 Priority: OpenAPI compatibility, local LLM hardware, AI cost, distributed systems and queue simulators. 30-day hypothesis: 1,000 genuine visitors, 10 unsolicited mentions or backlinks, and evidence of returning usage. Not a forecast. Stop expanding if initial tools do not get feedback; interview users and revise differentiation.
 
 ## Scope decisions
-Offline calculators use editable assumptions. Live vendor price feeds and benchmark datasets require maintained provenance and freshness. No live HTTP/webhook relay, arbitrary remote network scanning, unrestricted execution, or production secret logging. Build genuine SQLite WASM, full schema validation and Mermaid rendering as separate reviewed integrations. A simulation is not a production test.
+Offline calculators use editable assumptions. Live vendor price feeds and benchmark datasets require maintained provenance and freshness. No live HTTP/webhook relay, arbitrary remote network scanning, unrestricted execution, or production secret logging. SQLite WASM, schema validation and Mermaid rendering are implemented as initial integrations; CI and release gates must pass before launch. A simulation is not a production test.
 
-## Long-term backlog
-SQLite query and index playground, JSON Schema 2020-12, Mermaid and architecture diagrams, accessibility markup inspection, dependency/SBOM inspection, actual benchmark datasets, API/CLI/MCP integrations, mutation testing, Git graph, SSE and MCP transcript inspection, WASM execution, YAML/TOML, CSS/SVG, prompt diff and AGENTS.md checks. Each needs its own regression fixtures and limitations.
+## Remaining product-depth backlog
+Exact tokenizers, TOML conversion, richer charts and interactive graphical editors, real benchmark and vendor datasets with provenance, comprehensive OpenAPI reference resolution, production-grade SBOM feeds, protocol integrations, full project mutation testing, automated accessibility audit, CLI/GitHub Action/MCP. Existing MVPs must not be advertised as those more complete capabilities.
