@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {compareOpenAPI} from '../src/openapi.mjs';
+const doc=paths=>({openapi:'3.0.3',paths});
+const op=(parameters=[],responses={'200':{description:'OK'}})=>({get:{parameters,responses}});
+test('operation removal',()=>assert.equal(compareOpenAPI({before:doc({'/users':op()}),after:doc({})}).breaking,1));
+test('local reference and operation overrides',()=>{const a=doc({'/users':{parameters:[{in:'query',name:'q',required:true}],...op([{in:'query',name:'q',required:false}])}});const b=doc({'/users':op([{$ref:'#/components/parameters/Q'}])});b.components={parameters:{Q:{in:'query',name:'q',required:true}}};assert.equal(compareOpenAPI({before:a,after:b}).breaking,1)});
+test('external refs require review',()=>{const a=doc({'/users':op([{$ref:'https://example.com/schema.json'}])});assert.equal(compareOpenAPI({before:a,after:a}).verdict,'manual review required')});
+test('description changes ignored',()=>assert.equal(compareOpenAPI({before:doc({'/users':op()}),after:doc({'/users':op([],{'200':{description:'Changed'}})})}).review,0));
+test('component schema changes detected',()=>{const s=type=>({openapi:'3.0.3',paths:{'/a':{post:{requestBody:{content:{'application/json':{schema:{$ref:'#/components/schemas/A'}}}},responses:{'200':{}}}}},components:{schemas:{A:{type:'object',properties:{id:{type}}}}}});assert.ok(compareOpenAPI({before:s('string'),after:s('integer')}).review>0)});
+test('invalid OpenAPI input rejected',()=>assert.throws(()=>compareOpenAPI({before:{},after:doc({})})));
+test('cyclic references do not claim clean compatibility',()=>{const a=doc({'/a':op([{$ref:'#/components/parameters/A'}])});a.components={parameters:{A:{$ref:'#/components/parameters/A'}}};assert.ok(compareOpenAPI({before:a,after:a}).unresolved.length)});

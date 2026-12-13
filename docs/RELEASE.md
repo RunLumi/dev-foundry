@@ -11,3 +11,9 @@
 - After deploy, manually smoke test flagship tools and submit sitemap index. Record date, commit and evidence.
 
 Official Cloudflare reference: https://developers.cloudflare.com/workers/static-assets/routing/advanced/serving-a-subdirectory/
+
+## Additional release gates
+- Generate and commit package-lock.json from a successful install; use npm ci thereafter. Run dependency audit and review transitive licenses.
+- Validate the OpenAPI CLI exit codes 0/2/3 and error code 1, and confirm incomplete checks never claim complete compatibility.
+- Test SQLite WASM, Mermaid and WebAssembly execution under the real Cloudflare CSP; test same-origin security and input privacy.
+- Do not advertise complete OpenAPI conformance, current benchmark data, or complete security isolation. Diagram rendering is still main-thread bounded, and third-party dependencies require review.

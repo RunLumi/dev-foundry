@@ -13,3 +13,6 @@ Offline calculators use editable assumptions. Live vendor price feeds and benchm
 
 ## Remaining product-depth backlog
 Exact tokenizers, TOML conversion, richer charts and interactive graphical editors, real benchmark and vendor datasets with provenance, comprehensive OpenAPI reference resolution, production-grade SBOM feeds, protocol integrations, full project mutation testing, automated accessibility audit, CLI/GitHub Action/MCP. Existing MVPs must not be advertised as those more complete capabilities.
+
+## v0.2 priorities
+Prefer five excellent workflows over adding more tools. Ship an independently reproducible JSON report and agent-facing CLI first. Expand with provenance-backed price and hardware benchmark datasets, exact tokenizers, professional charting, localization, and opt-in sanitized example sharing only after release and external feedback. Measure organic impressions, first successful runs, repeat usage and genuine external links. Never transmit tool inputs.

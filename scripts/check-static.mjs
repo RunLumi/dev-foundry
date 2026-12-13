@@ -1,0 +1,10 @@
+import {readFile,readdir,stat} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {catalog} from '../src/registry.mjs';
+const dir=new URL('../dist/',import.meta.url),read=p=>readFile(new URL(p,dir),'utf8');
+const sitemap=await read('sitemap.xml');
+const urls=new Set();
+for(const t of catalog){assert.match(t.id,/^[a-z0-9-]+$/);assert.ok(!urls.has(t.id));urls.add(t.id);const html=await read(t.id+'/index.html');assert.ok(html.includes('https://runlumi.app/dev/'+t.id+'/'));assert.ok(html.includes('id="run"'));assert.ok(html.includes('type="submit" disabled'));assert.ok(sitemap.includes('https://runlumi.app/dev/'+t.id+'/'));assert.ok(!html.includes('http://localhost'));assert.ok(html.includes('How it works &amp; limitations')||html.includes('How it works & limitations'))}
+for(const p of ['assets/ui.mjs','assets/worker.mjs','assets/style.css','assets/sql-wasm-browser.wasm','catalog.json','404.html','_headers'])assert.ok((await stat(new URL(p,dir))).size>0,p);
+const ui=await read('assets/ui.mjs');assert.ok(Buffer.byteLength(ui)<180000,'Main UI must stay lightweight');
+console.log('Static release checks passed for '+catalog.length+' tool pages');

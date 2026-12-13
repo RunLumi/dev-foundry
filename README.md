@@ -23,3 +23,16 @@ Cloudflare Workers Static Assets using `assets.base_path = "/dev"` (Wrangler 4.1
 
 ## Scope
 See [product plan](docs/PRODUCT.md), [release gates](docs/RELEASE.md) and [progress](docs/PROGRESS.md). No licensing or visibility change made; owner decides whether to publish source. Tool descriptions are not production certifications.
+
+## CLI for developers and agents
+
+```sh
+npm run cli -- list
+npm run cli -- describe api-compatibility
+npm run cli -- run api-compatibility input.json
+printf '{"cidr":"10.0.0.1/24"}' | npm run --silent cli -- run cidr-calculator -
+```
+
+Use `node src/cli.mjs` for clean machine-readable stdout. OpenAPI exit codes: 0 = no covered breaking changes or review flags, 2 = breaking changes detected, 3 = manual review required, 1 = invalid input or execution error. A zero exit code is not a guarantee of compatibility. Visual-only browser tools are excluded from CLI execution.
+
+`npm run check:static` validates generated page coverage, assets, and lightweight UI. See CI and release notes before deployment.
