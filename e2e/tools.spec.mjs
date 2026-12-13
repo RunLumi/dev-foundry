@@ -1,0 +1,6 @@
+import {test,expect} from '@playwright/test';
+import {catalog} from '../src/registry.mjs';
+test('home search and all tool links',async({page})=>{await page.goto('/dev/');await expect(page.locator('.card')).toHaveCount(catalog.length);await page.locator('#search').fill('Kafka');await expect(page.locator('.card:visible')).toHaveCount(1);await page.locator('.card:visible').click();await expect(page.getByRole('heading',{level:1})).toHaveText('Kafka Partition Calculator')});
+for(const tool of catalog)test('example '+tool.id,async({page})=>{await page.goto('/dev/'+tool.id+'/');await expect(page.getByRole('heading',{level:1})).toHaveText(tool.title);await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete',{timeout:12000});await expect(page.locator('#copy')).toBeEnabled()});
+test('malformed input handled without crash',async({page})=>{await page.goto('/dev/json-diff/');await page.locator('#field-before').fill('{');await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Error:')});
+test('mobile viewport',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/dev/');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()});
