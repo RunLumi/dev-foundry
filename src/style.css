@@ -6,3 +6,5 @@
 .offline-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}.offline-controls span{font-size:13px;color:var(--muted)}
 
 .category-filter{max-width:240px;margin-top:12px}.category-filter select{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:8px;font:inherit;padding:10px}.pin-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}.pin-controls span{font-size:13px;color:var(--muted)}#pin-tool[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}#no-results{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+
+.editor-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.file-control{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.file-control input{max-width:100%;font-size:12px;padding:6px}.editor-actions button{padding:6px 10px;font-size:12px}.field{min-width:0}.compare-fields textarea{min-height:260px;tab-size:2}@media(min-width:880px){.compare-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.compare-fields .field.wide{grid-column:auto}}

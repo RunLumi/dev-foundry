@@ -25,3 +25,5 @@ Official Cloudflare reference: https://developers.cloudflare.com/workers/static-
 - Verify search, keyboard focus, category filters, pin/unpin and storage-disabled behavior. Confirm stored preferences contain only tool identifiers, never input or result data.
 
 - Verify the JSON workbench against public JSON Patch fixtures, round-trip forward and reverse patches, prototype-key safety, numeric precision boundaries and resource limits. Verify the patch/document downloads in Chromium and Safari. Do not claim full RFC conformance without independent conformance testing.
+
+- Verify local file import, keyboard execution and stale-result invalidation; check no file names, file bytes or result data enter network requests. Test YAML duplicate keys and alias rejection and the two-file CLI command. Check comparison layouts at mobile and desktop widths.

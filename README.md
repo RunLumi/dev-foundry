@@ -53,3 +53,7 @@ Pin up to 24 tools on the local browser. Search the directory with multiple keyw
 
 ## JSON workbench
 Compare two JSON documents with `json-diff`; download forward and reverse patches or the resulting document. `json-patch` applies six RFC 6902 operations to a copy, and `json-pointer` resolves RFC 6901 pointers. No input upload. Root removal and root-source moves are excluded, duplicate keys follow JSON.parse behavior, and large unsafe integers are rejected. Test a patch against a copy before production use.
+
+## Work with real project files
+
+Multiline fields accept local UTF-8 files up to 1 MB. Compare views use two columns on wide screens. Ctrl/Command+Enter runs the current inputs; editing cancels pending results and invalidates exports. OpenAPI accepts JSON and YAML (YAML aliases are excluded). Compare two files directly using `node src/cli.mjs compare old.yaml new.yaml` after installing dependencies. No uploads, remote reference retrieval or input-bearing links.
