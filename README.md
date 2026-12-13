@@ -72,3 +72,7 @@ After generating and committing a reviewed lockfile, run `npm run release:check`
 ## Start with a task
 
 `/dev/workflows/` guides JSON/data debugging, API/network checks, AI workload sizing, reliability analysis and database work. Each guide links existing tools and describes an actionable outcome and limits. Inputs are not passed between tools; use explicit local imports/exports. Workflow references are validated at build time.
+
+## Coding agents
+
+`AGENTS.md` is the shared execution contract. `CLAUDE.md` is a symbolic link to it so Claude Code and other coding agents follow identical instructions. On systems that check out Git symlinks as text files, read `AGENTS.md` directly rather than creating divergent instructions.

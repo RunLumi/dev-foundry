@@ -6,6 +6,9 @@ Make Lumi Dev the fastest trusted way for software engineers to inspect, compare
 
 Earn repeat use and unsolicited recommendations. Do not optimize for tool count, code volume, stars, or impressive-looking roadmaps. No claim that every developer needs every tool.
 
+## Shared agent instructions
+`AGENTS.md` is the single source of truth for all coding agents. `CLAUDE.md` is a Git symbolic link to `AGENTS.md` (case-sensitive). Edit the target, not a duplicate; do not replace the link with a separate instruction file.
+
 ## Read before work
 
 - [PRODUCT](docs/PRODUCT.md): positioning, users, scope and decision rules.

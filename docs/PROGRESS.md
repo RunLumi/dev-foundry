@@ -60,3 +60,6 @@ Confirmed strategy commit aa353933189cbb4007bc79e692724b3f5543c0d0 on main. Subs
 
 ## Task-oriented product pass — 2026-12-14
 Latest observed baseline f4170c855e400f4c8b75479b4fdd0659a05e20c9, CI run 49142323767 failed with no job steps; log download again returned BlobNotFound. Direct GitHub and npm DNS resolution failed locally. Lockfile still absent. Added five task-oriented workflow guides using existing tools, homepage discovery, workflow-aware related tools, static validation and an end-to-end task fixture. No new tool families. Six workflow-policy tests and the existing 31 available isolated Node tests passed (37/37); the new policy tests use a synthetic catalog, and workflow IDs were separately checked against source catalog IDs. Full build, browser tests, deployment and adoption remain unverified. Next owner action: restore a network-enabled checkout or runner, generate and review lockfile, run release:check. Do not repeat strategy rewrites without new evidence.
+
+## Shared coding-agent contract
+Added CLAUDE.md as a relative Git symlink to AGENTS.md; documented the single-source policy and symlink checkout fallback. No production deployment or visibility change.
