@@ -27,3 +27,6 @@ Added multiword search, category filters, keyboard shortcut, empty results state
 
 ## OpenAPI reliability pass
 Preserve property names that happen to match documentation keywords, bound reference expansion, and flag security-scheme, callback, operation ID, response status, webhook and schema dialect changes. Eight regression fixtures added. CI verification remains pending.
+
+## OpenAPI correctness and local runtime verification
+Added explicit review flags for malformed path/operation definitions, missing responses, invalid parameter lists, dynamic reference constructs, operation metadata and root security/server changes. Improved media/encoding and optional parameter reporting, and corrected array-type equality. The comparator and 24 regression tests were exercised with Node 22.16.0 in a local isolated working copy. Full repo dependency install and browser tests remain blocked by network/runner access.
