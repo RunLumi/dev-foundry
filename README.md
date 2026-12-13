@@ -36,3 +36,7 @@ printf '{"cidr":"10.0.0.1/24"}' | npm run --silent cli -- run cidr-calculator -
 Use `node src/cli.mjs` for clean machine-readable stdout. OpenAPI exit codes: 0 = no covered breaking changes or review flags, 2 = breaking changes detected, 3 = manual review required, 1 = invalid input or execution error. A zero exit code is not a guarantee of compatibility. Visual-only browser tools are excluded from CLI execution.
 
 `npm run check:static` validates generated page coverage, assets, and lightweight UI. See CI and release notes before deployment.
+
+## Reproducible engineering lab
+
+Visit `/dev/scenarios/` for curated examples. `/dev/scenarios.json` exposes their public fixture inputs and expected results for agents and educators. Example links contain only a known scenario ID, never user-supplied values. Run `npm test` to verify the fixtures.

@@ -1,3 +1,4 @@
+import {findScenario} from './scenarios.mjs';
 const domTools=new Set(['mermaid-editor','architecture-designer','svg-inspector','css-animation']);
 const $ = s=>document.querySelector(s);
 const search=$('#search');
@@ -5,8 +6,13 @@ if(search){const cards=[...document.querySelectorAll('[data-search]')];search.ad
 const form=$('#tool-form');
 if(form){
  const tool={id:form.dataset.tool};
+ const selected=findScenario(tool.id,new URLSearchParams(location.search).get('scenario'));
  const output=$('#output'),status=$('#status'),run=$('#run'),copy=$('#copy'),download=$('#download');
  let worker,timer,last=null,previewURL=null,revision=0;const cancel=$('#cancel'),markdown=$('#markdown'),svgDownload=$('#download-svg');run.disabled=false;
+ const scenarioShare=$('#share-scenario');
+ if(selected){for(const [key,value] of Object.entries(selected.values)){const field=form.elements.namedItem(key);if(field instanceof HTMLInputElement||field instanceof HTMLTextAreaElement)field.value=String(value)}status.textContent='Public example loaded: '+selected.title;scenarioShare.hidden=false;}
+ form.addEventListener('input',()=>{scenarioShare.hidden=true;});
+ scenarioShare.addEventListener('click',async()=>{if(!selected||scenarioShare.hidden)return;const url=new URL(location.pathname,location.origin);url.searchParams.set('scenario',selected.id);try{await navigator.clipboard.writeText(url.href);status.textContent='Public example link copied. Custom inputs excluded.'}catch{status.textContent='Copy the example URL from the address bar.'}});
  function stop(){clearTimeout(timer);worker?.terminate();worker=null;run.disabled=false;cancel.disabled=true;}function clearResult(){last=null;copy.disabled=download.disabled=markdown.disabled=true;svgDownload.hidden=true;if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}output.replaceChildren();}
  function node(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);return e}
  function show(result){markdown.disabled=false;svgDownload.hidden=typeof result.svg!=='string';if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null}output.replaceChildren();if(result.svg){const img=node('img');previewURL=URL.createObjectURL(new Blob([result.svg],{type:'image/svg+xml'}));img.src=previewURL;img.alt='Rendered diagram';img.className='diagram';output.append(img)}if(tool.id==='css-animation'){const stage=node('div');stage.className='animation-stage';const box=node('div','Lumi');box.className='animation-box';stage.append(box);output.append(stage);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)box.animate([{transform:'translateX(0)'},{transform:'translateX('+result.distance+'px)'}],{duration:result.duration,easing:result.easing,iterations:Infinity,direction:'alternate'});}const facts=node('div');facts.className='facts';for(const [k,v] of Object.entries(result)){if(v===null||typeof v!=='object'){const item=node('div');item.append(node('span',k.replace(/([a-z])([A-Z])/g,'$1 $2')),node('strong',v===null?'—':v));facts.append(item)}}if(facts.childNodes.length)output.append(facts);
@@ -16,7 +22,7 @@ if(form){
  async function execute(){if(run.disabled)return;stop();clearResult();const current=++revision;run.disabled=true;cancel.disabled=false;status.textContent='Running locally…';output.replaceChildren();const input=Object.fromEntries(new FormData(form).entries());if(JSON.stringify(input).length>1200000){status.textContent='Input exceeds size limit.';stop();return}if(domTools.has(tool.id)){try{const {runDom}=await import('./dom-tools.mjs');const result=await runDom(tool.id,input);if(current!==revision)return;last=result;show(last);status.textContent='Complete · processed on this device';copy.disabled=download.disabled=false;}catch(e){if(current===revision)status.textContent='Error: '+e.message}finally{if(current===revision)stop()}return}worker=new Worker('/dev/assets/worker.mjs',{type:'module'});worker.onmessage=({data})=>{stop();if(data.ok){last=data.result;show(data.result);status.textContent='Complete · processed on this device';copy.disabled=download.disabled=false;}else{status.textContent='Error: '+data.error}};worker.onerror=()=>{stop();status.textContent='Tool failed to initialize or execute.'};timer=setTimeout(()=>{stop();status.textContent='Execution timed out after 15 seconds.'},15000);worker.postMessage({id:tool.id,input});}
  form.addEventListener('submit',e=>{e.preventDefault();execute()});
  cancel.addEventListener('click',()=>{revision++;stop();clearResult();status.textContent='Cancelled.'});
- $('#reset').addEventListener('click',()=>{revision++;stop();form.reset();clearResult();status.textContent='Example restored.'});
+ $('#reset').addEventListener('click',()=>{revision++;stop();form.reset();scenarioShare.hidden=true;clearResult();status.textContent='Default example restored.'});
  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(last,null,2));status.textContent='Copied. Review for sensitive data before sharing.'}catch{status.textContent='Clipboard unavailable. Use download.'}});
  download.addEventListener('click',()=>{if(last===null)return;const url=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}));const a=node('a');a.href=url;a.download=tool.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  function save(content,type,name){const url=URL.createObjectURL(new Blob([content],{type}));const a=node('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}

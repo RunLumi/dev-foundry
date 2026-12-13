@@ -12,3 +12,6 @@
 
 ## Flagship depth
 Upgraded cost to itemized spending, budget and sensitivity; memory sizing to explicit reserve, context/batch capacity and sensitivity; distributed-system simulation to bounded FIFO, traffic bursts, outages, retries and request conservation. 19 regression scenarios and five invalid-input checks executed directly in the authoring runtime before writing source. Full Node/Playwright CI remains blocked: run 49135861607 failed without steps or downloadable logs.
+
+## Reproducible public engineering lab
+Added nine curated public scenarios with explicit input and expected values, an indexable example library, machine-readable fixture catalog, and safe links restricted to built-in scenario identifiers. Modified inputs hide example-sharing affordance. Added fixture integrity and result assertions plus browser tests. These new browser/Node tests are authored, not yet executed in CI. No private user content is embedded in scenario links.

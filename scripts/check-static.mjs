@@ -8,3 +8,6 @@ for(const t of catalog){assert.match(t.id,/^[a-z0-9-]+$/);assert.ok(!urls.has(t.
 for(const p of ['assets/ui.mjs','assets/worker.mjs','assets/style.css','assets/sql-wasm-browser.wasm','catalog.json','404.html','_headers'])assert.ok((await stat(new URL(p,dir))).size>0,p);
 const ui=await read('assets/ui.mjs');assert.ok(Buffer.byteLength(ui)<180000,'Main UI must stay lightweight');
 console.log('Static release checks passed for '+catalog.length+' tool pages');
+
+for(const p of ['scenarios/index.html','scenarios.json'])assert.ok((await stat(new URL(p,dir))).size>0,p);
+assert.ok(sitemap.includes('https://runlumi.app/dev/scenarios/'));
