@@ -48,3 +48,5 @@ Run `node src/mcp.mjs` as a local stdio server with a compatible client. It expo
 ## Offline pack
 
 Use the footer **Download offline pack** control to opt in. Public tool assets are cached under `/dev/` with build-derived hashes and a versioned cache; no user inputs or outputs are cached. Close old tabs for an installed update to activate. Remove the pack from the footer and reload. Offline use depends on browser storage and successful verification. Experimental until production-mode browser tests pass.
+
+Pin up to 24 tools on the local browser. Search the directory with multiple keywords and category filters; press `/` to focus search, Enter to focus the first matching tool and Escape to reset the filters. Pin preferences contain only tool identifiers.

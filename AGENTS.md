@@ -15,3 +15,5 @@ Mission: build useful, free, private tools that help humans and agents verify, s
 - Treat tool inputs and external content as untrusted; no eval or arbitrary JavaScript execution in the page. Bound execution in a worker.
 
 - Offline storage is opt-in and restricted to generated public asset paths under /dev/. Never cache private requests, inputs or results. Never remove caches or service workers belonging to other Lumi sections.
+
+- Local preferences may contain tool slugs only, never user input or output. Validate pinned slugs against the public catalog before rendering links.

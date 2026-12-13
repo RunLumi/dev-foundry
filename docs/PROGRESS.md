@@ -21,3 +21,6 @@ Added a local stdio MCP server with a curated 24-tool allowlist, strict schemas,
 
 ## v0.4.0 offline pack
 Added an opt-in PWA offline pack: scoped service worker, exact build-time asset allowlist, SHA-256 checks, bounded downloads, versioned cache, no custom input caching, explicit removal and production-like CSP in local server. 17 pure policy checks passed during authoring (9 cache selections, 3 paths, 5 rejected paths). Added static and offline browser tests; full install/build/browser tests remain unverified. Latest pre-change CI run 49138373701 failed without accessible steps; this environment cannot reach npm registry. No production deployment.
+
+## Daily-use navigation
+Added multiword search, category filters, keyboard shortcut, empty results state and locally pinned tools. Seven pure search and preference-policy checks passed in the authoring environment. Browser assertions were added; full verification remains pending.

@@ -21,3 +21,5 @@ Official Cloudflare reference: https://developers.cloudflare.com/workers/static-
 - Run npm run verify:core without installing dependencies and the manual runner diagnostic before full CI. Verify MCP stdio protocol framing, strict schemas, timeouts and actual client interoperability. Do not describe this limited experimental server as full MCP conformance.
 
 - Verify opt-in offline installation with real static asset headers and byte integrity. Cloudflare HTML rewriting/minification must not modify hashed bytes; verify trailing slash routing, correct MIME types, updates across open tabs and offline removal. Verify only /dev/ assets and public scenario identifiers are handled. Test offline SQLite, Mermaid, WASM and calculators in Chromium and Safari. Browser cache eviction may disable offline use. Shared origin is not a security boundary.
+
+- Verify search, keyboard focus, category filters, pin/unpin and storage-disabled behavior. Confirm stored preferences contain only tool identifiers, never input or result data.

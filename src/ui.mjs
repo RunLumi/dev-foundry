@@ -1,9 +1,8 @@
+import './navigation.mjs';
 import './offline-ui.mjs';
 import {findScenario} from './scenarios.mjs';
 const domTools=new Set(['mermaid-editor','architecture-designer','svg-inspector','css-animation']);
 const $ = s=>document.querySelector(s);
-const search=$('#search');
-if(search){const cards=[...document.querySelectorAll('[data-search]')];search.addEventListener('input',()=>{const q=search.value.toLowerCase().trim();const featured=$('#featured');if(featured)featured.hidden=!!q;let count=0;for(const c of cards){c.hidden=!c.dataset.search.includes(q);if(!c.hidden)count++}$('#count').textContent=count+' tools';for(const s of document.querySelectorAll('[data-category]'))s.hidden=![...s.querySelectorAll('[data-search]')].some(c=>!c.hidden);});}
 const form=$('#tool-form');
 if(form){
  const tool={id:form.dataset.tool};

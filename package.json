@@ -15,7 +15,7 @@
     "check:static": "node scripts/check-static.mjs",
     "test:e2e": "playwright test",
     "mcp": "node src/mcp.mjs",
-    "verify:core": "node --test tests/core.test.mjs tests/flagships.test.mjs tests/openapi.test.mjs tests/cli.test.mjs tests/mcp.test.mjs tests/local-policy.test.mjs",
+    "verify:core": "node --test tests/core.test.mjs tests/flagships.test.mjs tests/openapi.test.mjs tests/cli.test.mjs tests/mcp.test.mjs tests/local-policy.test.mjs tests/navigation-policy.test.mjs",
     "doctor": "node scripts/doctor.mjs"
   },
   "devDependencies": {
