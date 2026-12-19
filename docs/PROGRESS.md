@@ -1,3 +1,10 @@
+# Progress — update (2026-12-19)
+
+- Migrated public assets and offline scope to `/dev-tools/` per owner request; Worker local routing returns a redirect from the bare path and 200 for the homepage and a tool page. Production routing and rollback remain unverified.
+- Generated dependency lock, updated YAML to 2.9.1, fixed alias rejection, and pinned Wrangler 4.172.1. `npm audit` reported zero vulnerabilities after installation.
+- Local results before committing: core checks 152/152, full unit suite 192/192, build and static checks passed, Chromium end-to-end 79/79. Automated clean-candidate gate and manual release review remain pending.
+- Latest existing GitHub Actions job 151174755207 failed before any steps; cause unknown. No repository Actions secrets were listed. Deployment workflow requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. No deployment or merge performed.
+
 # Progress — current checkpoint (2026-12-14)
 
 **Current milestone: M0 — reproducibility.** This is the authoritative current state; historical entries below are implementation history, not completion claims.

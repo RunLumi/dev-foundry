@@ -6,12 +6,12 @@ if(dialog&&trigger&&typeof dialog.showModal==='function'){
  function render(){
   if(!catalog)return;
   const results=rankTools(catalog,input.value);list.replaceChildren();
-  for(const t of results){const a=document.createElement('a');a.href='/dev/'+t.id+'/';a.className='launcher-item';const title=document.createElement('strong');title.textContent=t.title;const category=document.createElement('small');category.textContent=t.category;a.append(title,category);const li=document.createElement('li');li.append(a);list.append(li)}
+  for(const t of results){const a=document.createElement('a');a.href='/dev-tools/'+t.id+'/';a.className='launcher-item';const title=document.createElement('strong');title.textContent=t.title;const category=document.createElement('small');category.textContent=t.category;a.append(title,category);const li=document.createElement('li');li.append(a);list.append(li)}
   status.textContent=results.length?results.length+' matching tools':'No matches. Try another keyword.';
  }
  async function load(){
   if(catalog)return;
-  if(!pending)pending=(async()=>{const r=await fetch('/dev/catalog.json',{credentials:'omit'});if(!r.ok)throw Error('Catalog unavailable');const c=cleanCatalog(await r.json());if(!c.length)throw Error('Empty catalog');catalog=c;})().finally(()=>{pending=null});
+  if(!pending)pending=(async()=>{const r=await fetch('/dev-tools/catalog.json',{credentials:'omit'});if(!r.ok)throw Error('Catalog unavailable');const c=cleanCatalog(await r.json());if(!c.length)throw Error('Empty catalog');catalog=c;})().finally(()=>{pending=null});
   await pending;
  }
  async function open(){if(dialog.open)return;returnFocus=document.activeElement;dialog.showModal();input.value='';input.focus();list.replaceChildren();status.textContent='Loading tools…';try{await load();if(dialog.open)render()}catch{if(dialog.open)status.textContent='Catalog unavailable. Browse All tools instead.'}}
