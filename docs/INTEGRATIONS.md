@@ -30,3 +30,9 @@ Five prior Actions runs failed within seconds with no exposed steps or downloada
 Assess MCP support when a tool is designed. Eligible local, bounded computations ship with an allowlisted MCP operation, strict schema, actionable errors, tested example and shared engine. Verify discovery and execution with a real MCP client and compare the output with the browser or CLI. Test invalid and oversized input. If an operation handles secrets, executes arbitrary code, accesses the network or cannot be bounded safely, document its exclusion and a safe alternative. Never expose it solely to reach a coverage target.
 
 Remote MCP is a separate product and security decision. It requires explicit authorization, an input privacy notice, request limits, abuse controls, cost limits and deployment verification. The current server remains local stdio.
+
+## Install and upgrade
+
+Clone the repository to a stable directory, use Node 22 or newer, and run `npm ci`. Run `npm run agent:setup` and add the printed server entry to your client's MCP configuration. The script uses absolute paths and does not change client settings. Copy `skills/lumi-dev` into the client's skills directory and restart the client. Run `npm run agent:check` to start the actual server and verify discovery. Client-specific skill and MCP configuration formats vary.
+
+For an upgrade, inspect local changes with `git status`, fetch and review the intended release or commit, then update the checkout without overwriting local work. Run `npm ci`, `npm run agent:check` and `npm test`. Copy the updated skill again and restart the client. If the checkout or Node executable moved, rerun setup and update the client configuration. Pin a reviewed commit when repeatability matters. The project does not publish an automatic update service.

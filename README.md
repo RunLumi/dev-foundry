@@ -43,6 +43,10 @@ Use `node src/cli.mjs` for clean machine-readable stdout. OpenAPI exit codes: 0 
 
 Visit `/dev-tools/scenarios/` for curated examples. `/dev-tools/scenarios.json` exposes their public fixture inputs and expected results for agents and educators. Example links contain only a known scenario ID, never user-supplied values. Run `npm test` to verify the fixtures.
 
+## Agent setup
+
+Run `npm ci`, then `npm run agent:setup` for a ready-to-copy local MCP configuration. Install [the Lumi Dev skill](skills/lumi-dev/SKILL.md) in your agent's skills directory. Run `npm run agent:check` to verify server discovery. See [installation and upgrades](docs/INTEGRATIONS.md#install-and-upgrade).
+
 ## Local MCP integration (experimental)
 
 Run `node src/mcp.mjs` as a local stdio server with a compatible client. It exposes 24 allowlisted engineering tools, no network listener. See [integration instructions](docs/INTEGRATIONS.md). Run `npm run verify:core` for a dependency-free subset and `npm run doctor` to inspect local prerequisites. Full browser CI remains mandatory.
