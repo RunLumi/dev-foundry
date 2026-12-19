@@ -67,4 +67,4 @@ Generated from the app registry and explicit MCP allowlist. Run `npm run agent:c
 | `har-analyzer` | Yes | Yes | Available |
 | `har-comparison` | Yes | Yes | Available |
 
-Current coverage is 56 of 62 tools over MCP.
+Current coverage is 55 of 62 tools over MCP.

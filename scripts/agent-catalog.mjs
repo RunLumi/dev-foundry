@@ -7,7 +7,7 @@ const exclusions={
  'mermaid-editor':'Requires diagram rendering and a DOM.',
  'architecture-designer':'Requires diagram rendering and a DOM.',
  'svg-inspector':'Processes untrusted SVG. It is explicitly not a security sanitizer.',
- 'css-animation':'Numeric-only animation settings; browser preview requires a DOM.'
+ 'css-animation':'The animation engine requires a browser DOM and is not available over local MCP.'
 };
 const mcp=new Set(definitions(catalog).map(tool=>tool.name));
 export const agentCatalog=catalog.map(tool=>({id:tool.id,title:tool.title,category:tool.category,mcp:mcp.has(tool.id),cli:!domTools.has(tool.id),browser:true,reason:mcp.has(tool.id)?'':(exclusions[tool.id]||'MCP exposure is not yet explicitly approved.')}));
