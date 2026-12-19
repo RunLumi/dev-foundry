@@ -24,3 +24,9 @@ The dependency-free subset tests engine examples, flagship regressions, OpenAPI,
 ## CI blocker
 
 Five prior Actions runs failed within seconds with no exposed steps or downloadable logs. Run the manually triggered **Dependency-free core diagnostics** workflow. If even its first echo step is missing, inspect organization Actions policy, runner availability, spending/billing limits and the annotation in the GitHub web UI. Do not assume code failure or disable security checks. A successful local run proves core logic only; full browser release gates still apply.
+
+## New tool release rule
+
+Assess MCP support when a tool is designed. Eligible local, bounded computations ship with an allowlisted MCP operation, strict schema, actionable errors, tested example and shared engine. Verify discovery and execution with a real MCP client and compare the output with the browser or CLI. Test invalid and oversized input. If an operation handles secrets, executes arbitrary code, accesses the network or cannot be bounded safely, document its exclusion and a safe alternative. Never expose it solely to reach a coverage target.
+
+Remote MCP is a separate product and security decision. It requires explicit authorization, an input privacy notice, request limits, abuse controls, cost limits and deployment verification. The current server remains local stdio.

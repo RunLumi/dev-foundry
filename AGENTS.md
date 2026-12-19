@@ -34,6 +34,12 @@ P0 is a verified release of existing tools and three recurring workflows: JSON/D
 
 Until milestone M1 is passed, freeze net-new tools, remote services, IDE extensions, new runtimes, translations and speculative data pipelines. Fix correctness, security, editor usability, dependency reproducibility and deployment first. A failing peripheral tool may be excluded only by an explicit, tested release-scope change; never hide a failure by weakening tests. After M1, expand only against observed repeated demand and a measurable improvement over a user's current workflow.
 
+## Agent support for new tools
+
+Design the browser, CLI and MCP experience together. For every new or changed tool, assess whether its computation can run locally with bounded inputs and outputs and without credentials, arbitrary execution or network access. Add eligible tools to the explicit MCP allowlist in the same change. Document the user job, input schema, example, result, limitations and errors. Reuse the browser engine rather than duplicating calculations.
+
+For ineligible tools, document the specific risk and a safe alternative in the change record. Do not expose secrets or arbitrary execution to meet a coverage target. Verify real MCP client discovery and execution, invalid inputs, resource limits and browser/CLI result parity. Do not claim interoperability without testing it. Local stdio remains the default. A public endpoint requires a separate security design, explicit authorization and evidence for privacy, abuse prevention and operating costs.
+
 ## Non-negotiables
 
 - Browser-first, free core, no required account, no runtime backend for computation. Prefer native browser/Node capabilities and small dependencies. Shared engines for browser and CLI; MCP uses an explicit safe allowlist.
