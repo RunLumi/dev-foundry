@@ -16,7 +16,7 @@ npm run agent:setup
 npm run agent:check
 ```
 
-Copy the printed `mcpServers.lumi-dev` entry into your MCP client's configuration. Install [`skills/lumi-dev`](skills/lumi-dev/SKILL.md) into the skills directory your client reads, then restart the client. The setup command prints absolute paths, works with a cloned or moved checkout, and never edits client configuration.
+Copy the printed `mcpServers.lumi-dev` entry into your MCP client's configuration. Install all seven workflow skills with `npm run agent:setup -- --install-skill /path/to/your/skills`, then restart the client. The setup command prints absolute paths, works with a cloned or moved checkout, and never edits client configuration.
 
 The agent should inspect `tools/list` and each selected schema before calling. The reviewed allowlist has 55 deterministic tools. It excludes credential handling, arbitrary code execution, network relays and browser-only DOM operations. Never submit production secrets. Results are bounded and can still be wrong. Check assumptions and warnings before relying on them.
 
