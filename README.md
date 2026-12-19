@@ -2,7 +2,7 @@
 
 **Get a useful engineering answer from the artifact you already have.** Lumi Dev is a local-first engineering workbench for checking API changes, understanding JSON, measuring AI workloads, and testing reliability assumptions. It runs in a browser, CLI, or local MCP client. No account or remote computation is required.
 
-There are 62 browser tools and 56 reviewed MCP tools. See the [live capability catalog](docs/AGENT_CATALOG.md) for exact coverage. A tool count is inventory, not evidence of accuracy or adoption. Current release state and open risks are in [PROGRESS](docs/PROGRESS.md).
+There are 62 browser tools and 55 reviewed MCP tools. See the [live capability catalog](docs/AGENT_CATALOG.md) for exact coverage. A tool count is inventory, not evidence of accuracy or adoption. Current release state and open risks are in [PROGRESS](docs/PROGRESS.md).
 
 ## Give an agent Lumi Dev
 
@@ -18,7 +18,7 @@ npm run agent:check
 
 Copy the printed `mcpServers.lumi-dev` entry into your MCP client's configuration. Install [`skills/lumi-dev`](skills/lumi-dev/SKILL.md) into the skills directory your client reads, then restart the client. The setup command prints absolute paths, works with a cloned or moved checkout, and never edits client configuration.
 
-The agent should inspect `tools/list` and each selected schema before calling. The reviewed allowlist has 24 deterministic tools. It excludes credential handling, arbitrary code execution, network relays and browser-only DOM operations. Never submit production secrets. Results are bounded and can still be wrong. Check assumptions and warnings before relying on them.
+The agent should inspect `tools/list` and each selected schema before calling. The reviewed allowlist has 55 deterministic tools. It excludes credential handling, arbitrary code execution, network relays and browser-only DOM operations. Never submit production secrets. Results are bounded and can still be wrong. Check assumptions and warnings before relying on them.
 
 ## Try a task now
 
