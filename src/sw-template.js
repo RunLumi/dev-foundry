@@ -1,4 +1,4 @@
-// Generated release constants precede this source. Scope: /dev/ only.
+// Generated release constants precede this source. Scope: /dev-tools/ only.
 const CACHE_PREFIX='lumi-dev-offline-v1-';
 const CACHE_NAME=CACHE_PREFIX+RELEASE;
 const PATHS=new Set(ASSETS.map(a=>a.path));

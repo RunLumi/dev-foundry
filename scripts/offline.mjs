@@ -18,13 +18,13 @@ function icon(size){
 }
 export async function buildOffline(){
  for(const size of [192,512])await writeFile(new URL('icon-'+size+'.png',dir),icon(size));
- const manifest={id:'/dev/',name:'Lumi Dev — Engineering Toolbox',short_name:'Lumi Dev',description:'Free local-first engineering tools',start_url:'/dev/',scope:'/dev/',display:'standalone',background_color:'#f4f0e8',theme_color:'#f4f0e8',icons:[192,512].map(n=>({src:'/dev/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any maskable'}))};
+ const manifest={id:'/dev-tools/',name:'Lumi Dev — Engineering Toolbox',short_name:'Lumi Dev',description:'Free local-first engineering tools',start_url:'/dev-tools/',scope:'/dev-tools/',display:'standalone',background_color:'#f4f0e8',theme_color:'#f4f0e8',icons:[192,512].map(n=>({src:'/dev-tools/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png',purpose:'any maskable'}))};
  await writeFile(new URL('manifest.webmanifest',dir),JSON.stringify(manifest,null,2));
  const files=[];
  async function walk(prefix=''){for(const item of await readdir(new URL(prefix,dir),{withFileTypes:true})){const path=prefix+item.name;if(item.isDirectory())await walk(path+'/');else if(item.isFile()&&!['_headers','_redirects','sw.js','offline-release.json','404.html'].includes(path)){if(!/^(assets\/|[a-z0-9-]+\/index\.html$|index\.html$|icon|manifest\.webmanifest$|catalog\.json$|scenarios\.json$|sitemap\.xml$)/.test(path))continue;const bytes=await readFile(new URL(path,dir));files.push({path:publicPath(path),bytes:bytes.length,sha256:hash(bytes)})}}}
  await walk();files.sort((a,b)=>a.path.localeCompare(b.path));const size=files.reduce((n,x)=>n+x.bytes,0);
  if(size>60*1024*1024)throw Error('Offline bundle exceeds 60 MiB budget');
- const publicScenarios={};for(const s of scenarios)(publicScenarios['/dev/'+s.tool+'/']??=[]).push(s.id);
+ const publicScenarios={};for(const s of scenarios)(publicScenarios['/dev-tools/'+s.tool+'/']??=[]).push(s.id);
  const policy=await readFile(new URL('../src/local-policy.mjs',import.meta.url),'utf8');
  const template=await readFile(new URL('../src/sw-template.js',import.meta.url),'utf8');
  const release=hash(JSON.stringify(files)+JSON.stringify(publicScenarios)+policy+template).slice(0,24);

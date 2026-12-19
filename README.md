@@ -4,7 +4,7 @@
 
 **Status:** 62 implemented tools; release verification is in progress. No production-readiness or adoption claim. See [current checkpoint](docs/PROGRESS.md).
 
-Canonical website: https://runlumi.app/dev/
+Canonical website: https://runlumi.app/dev-tools/
 
 ## Development
 
@@ -18,10 +18,10 @@ npx playwright install chromium
 npx playwright test
 ```
 
-Visit http://127.0.0.1:4173/dev/. Build static assets with `npm run build`. Each tool has its own HTML document, canonical URL, structured data, example and documented limitations. Most engines execute in a disposable Web Worker. Mermaid and other visual tools execute locally in the UI; input size is bounded. SQL, schema, YAML and Mermaid dependencies are bundled locally, not loaded from public CDNs. Exports are local JSON files.
+Visit http://127.0.0.1:4173/dev-tools/. Build static assets with `npm run build`. Each tool has its own HTML document, canonical URL, structured data, example and documented limitations. Most engines execute in a disposable Web Worker. Mermaid and other visual tools execute locally in the UI; input size is bounded. SQL, schema, YAML and Mermaid dependencies are bundled locally, not loaded from public CDNs. Exports are local JSON files.
 
 ## Deployment
-Cloudflare Workers Static Assets using `assets.base_path = "/dev"` (Wrangler 4.148.0 or later). Requires an authorized Cloudflare account with the runlumi.app zone and proxied DNS. Check other Worker routes, redirect /dev to /dev/ at the root, add /dev/sitemap.xml to the root sitemap index, and run release smoke tests. `npm run deploy` is manual; no production credentials are included.
+Cloudflare Workers Static Assets using `assets.base_path = "/dev"` (Wrangler 4.148.0 or later). Requires an authorized Cloudflare account with the runlumi.app zone and proxied DNS. Check other Worker routes, redirect /dev to /dev-tools/ at the root, add /dev-tools/sitemap.xml to the root sitemap index, and run release smoke tests. The main-branch GitHub workflow deploys only after tests pass; it requires repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Scope
 See [product strategy](docs/PRODUCT.md), [execution roadmap](docs/ROADMAP.md), [release gates](docs/RELEASE.md), [growth and measurement](docs/GROWTH.md), and [progress](docs/PROGRESS.md). The roadmap's first incomplete milestone governs development. No licensing or visibility change made; owner decides whether to publish source. Tool descriptions are not production certifications.
@@ -41,7 +41,7 @@ Use `node src/cli.mjs` for clean machine-readable stdout. OpenAPI exit codes: 0 
 
 ## Reproducible engineering lab
 
-Visit `/dev/scenarios/` for curated examples. `/dev/scenarios.json` exposes their public fixture inputs and expected results for agents and educators. Example links contain only a known scenario ID, never user-supplied values. Run `npm test` to verify the fixtures.
+Visit `/dev-tools/scenarios/` for curated examples. `/dev-tools/scenarios.json` exposes their public fixture inputs and expected results for agents and educators. Example links contain only a known scenario ID, never user-supplied values. Run `npm test` to verify the fixtures.
 
 ## Local MCP integration (experimental)
 
@@ -49,7 +49,7 @@ Run `node src/mcp.mjs` as a local stdio server with a compatible client. It expo
 
 ## Offline pack
 
-Use the footer **Download offline pack** control to opt in. Public tool assets are cached under `/dev/` with build-derived hashes and a versioned cache; no user inputs or outputs are cached. Close old tabs for an installed update to activate. Remove the pack from the footer and reload. Offline use depends on browser storage and successful verification. Experimental until production-mode browser tests pass.
+Use the footer **Download offline pack** control to opt in. Public tool assets are cached under `/dev-tools/` with build-derived hashes and a versioned cache; no user inputs or outputs are cached. Close old tabs for an installed update to activate. Remove the pack from the footer and reload. Offline use depends on browser storage and successful verification. Experimental until production-mode browser tests pass.
 
 Pin up to 24 tools on the local browser. Search the directory with multiple keywords and category filters; press `/` to focus search, Enter to focus the first matching tool and Escape to reset the filters. Pin preferences contain only tool identifiers.
 
@@ -71,7 +71,7 @@ After generating and committing a reviewed lockfile, run `npm run release:check`
 
 ## Start with a task
 
-`/dev/workflows/` guides JSON/data debugging, API/network checks, AI workload sizing, reliability analysis and database work. Each guide links existing tools and describes an actionable outcome and limits. Inputs are not passed between tools; use explicit local imports/exports. Workflow references are validated at build time.
+`/dev-tools/workflows/` guides JSON/data debugging, API/network checks, AI workload sizing, reliability analysis and database work. Each guide links existing tools and describes an actionable outcome and limits. Inputs are not passed between tools; use explicit local imports/exports. Workflow references are validated at build time.
 
 ## Coding agents
 

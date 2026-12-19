@@ -6,6 +6,7 @@ async function parseSpec(value){
  const yaml=await import('yaml');
  const doc=yaml.parseDocument(value,{uniqueKeys:true});
  if(doc.errors.length)throw Error('Invalid JSON/YAML specification');
+ yaml.visit(doc,{Alias(){throw Error('YAML aliases are not supported')}});
  const parsed=doc.toJS({maxAliasCount:0});
  const encoded=JSON.stringify(parsed);
  if(typeof encoded!=='string'||encoded.length>1000000)throw Error('Invalid or oversized YAML document');
