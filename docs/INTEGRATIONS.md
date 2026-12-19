@@ -2,6 +2,10 @@
 
 Lumi Dev exposes 24 explicitly allowlisted deterministic tools over local stdio MCP. No HTTP listener, account, remote tool calls or credentials are required. It uses the existing engine through short-lived worker threads. No dependencies are needed for these selected engines; Node 22+ required. The transport targets protocol revision 2025-11-25, not every MCP revision or client. Full client interoperability remains to be tested.
 
+## Agent first steps
+
+From the repository root run `npm ci`, `npm run agent:setup` and `npm run agent:check`. Install the `skills/lumi-dev` directory in the agent client's skill location and restart the client. The script emits absolute executable and server paths without modifying client settings. The [capability catalog](AGENT_CATALOG.md) lists the exact 62 browser, CLI and MCP entries.
+
 ## Configure a compatible MCP client
 
 Use the absolute path to a local checkout. Example client configuration (consult the specific client's settings format):
@@ -35,4 +39,4 @@ Remote MCP is a separate product and security decision. It requires explicit aut
 
 Clone the repository to a stable directory, use Node 22 or newer, and run `npm ci`. Run `npm run agent:setup` and add the printed server entry to your client's MCP configuration. The script uses absolute paths and does not change client settings. Copy `skills/lumi-dev` into the client's skills directory and restart the client. Run `npm run agent:check` to start the actual server and verify discovery. Client-specific skill and MCP configuration formats vary.
 
-For an upgrade, inspect local changes with `git status`, fetch and review the intended release or commit, then update the checkout without overwriting local work. Run `npm ci`, `npm run agent:check` and `npm test`. Copy the updated skill again and restart the client. If the checkout or Node executable moved, rerun setup and update the client configuration. Pin a reviewed commit when repeatability matters. The project does not publish an automatic update service.
+For an upgrade, inspect local changes with `git status`, fetch and review the intended release or commit, then update the checkout without overwriting local work. Run `npm ci`, `npm run agent:check` and `npm test`. Copy the updated skill again and restart the client. If the checkout or Node executable moved, rerun setup and update the client configuration. Pin a reviewed commit when repeatability matters. The project does not publish an automatic update service. Check `git status` first and preserve your own changes. Prefer reviewed tags or commit hashes for repeatable installations. `npm run agent:catalog` shows which tools are available through each interface.

@@ -19,7 +19,8 @@
     "doctor": "node scripts/doctor.mjs",
     "release:check": "node scripts/release-check.mjs",
     "agent:setup": "node scripts/agent-setup.mjs",
-    "agent:check": "node scripts/agent-setup.mjs --check"
+    "agent:check": "node scripts/agent-setup.mjs --check",
+    "agent:catalog": "node scripts/agent-catalog.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
