@@ -1,4 +1,4 @@
-# Lumi Dev
+# Lumi Dev Tools
 
 **Inspect reality. Verify what AI builds.** Free, private developer workbench. Browser-first, no accounts, no runtime API.
 
