@@ -4,7 +4,7 @@ Lumi Dev exposes 55 explicitly allowlisted deterministic tools over local stdio 
 
 ## Agent first steps
 
-From the repository root run `npm ci`, `npm run agent:setup` and `npm run agent:check`. Install the `skills/lumi-dev` directory in the agent client's skill location and restart the client. The script emits absolute executable and server paths without modifying client settings. The [capability catalog](AGENT_CATALOG.md) lists the exact 62 browser, CLI and MCP entries.
+From the repository root run `npm ci`, `npm run agent:setup` and `npm run agent:check`. Install all seven workflow skills with `npm run agent:setup -- --install-skill /path/to/your/skills` and restart the client. The script emits absolute executable and server paths without modifying client settings. The [capability catalog](AGENT_CATALOG.md) lists the exact 62 browser, CLI and MCP entries.
 
 ## Configure a compatible MCP client
 
