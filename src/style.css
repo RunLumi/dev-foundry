@@ -14,3 +14,20 @@
 .workflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:12px 0 24px}.workflow-link{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--ink)}.workflow-link:hover,.workflow-link:focus-visible{border-color:var(--accent);background:var(--soft)}.workflow-link span,.workflow-membership{color:var(--muted);font-size:13px}.workflow-section{scroll-margin-top:16px}.workflow-section h2{margin-top:0}.workflow-steps{padding-left:24px}.workflow-steps li{padding:8px 0}.workflow-steps a{font-weight:650}.workflow-steps p{margin:4px 0;color:var(--muted)}
 
 .result-notice{border-left:3px solid var(--accent);background:var(--soft);padding:10px 14px;margin:10px 0;border-radius:6px;overflow-wrap:anywhere}.result-notice h3{margin:0 0 6px;text-transform:capitalize}.result-notice ul{margin:0;padding-left:20px}.result-notice li{margin:4px 0}.table-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.table-actions h3{margin:12px 0 6px}.table-actions button{font-size:12px;padding:7px 10px}.facts strong{overflow-wrap:anywhere}
+
+/* Lumi: paper for work, a quiet navigation layer, and restrained blue for action. */
+header{background:transparent;border:0;padding:16px 24px 0}
+.nav{max-width:1200px;padding:12px 20px;background:#f9f7f2;border:1px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(16,42,67,.08),0 8px 24px -16px rgba(16,42,67,.28),0 0 0 1px rgba(16,42,67,.07)}
+@supports (backdrop-filter:blur(24px)) or (-webkit-backdrop-filter:blur(24px)){.nav{background:rgba(249,247,242,.9);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2)}}
+main,.foot{max-width:1200px;padding-left:24px;padding-right:24px}main{padding-top:48px;padding-bottom:80px}
+.home h1{font-size:clamp(44px,6.1vw,72px);max-width:16ch;line-height:1.08;letter-spacing:-.065em}.home .lede{font-size:clamp(18px,2vw,22px);line-height:1.55;max-width:58ch}
+h2{line-height:1.2;margin-top:48px}.panel h2:first-child{margin-top:0}.eyebrow{letter-spacing:.06em}
+.grid,.workflow-grid{gap:16px}.card,.workflow-link,.feature{border-radius:8px;background:var(--panel);box-shadow:var(--shadow-card)}.panel{border-radius:12px;box-shadow:var(--shadow-card);padding:24px}.feature{padding:16px}.card,.workflow-link,.feature{transition:border-color 150ms ease,box-shadow 150ms ease}.card:hover,.workflow-link:hover,.feature:hover{border-color:var(--color-border-strong);box-shadow:0 4px 16px -8px color-mix(in oklch,var(--color-civic-navy) 22%,transparent)}
+input,textarea,select{background:var(--panel);border-color:var(--color-border-strong)}textarea,pre{font-variant-numeric:tabular-nums}.field input:focus,.field textarea:focus{border-color:var(--accent)}
+button{min-height:44px}button.primary{box-shadow:inset 0 1px 0 color-mix(in oklch,white 22%,transparent),0 1px 2px color-mix(in oklch,var(--color-civic-navy) 22%,transparent)}button.primary:active:not(:disabled){background:var(--color-lumi-blue-active)}
+.nav nav{align-items:center;gap:8px 16px}.nav nav a{display:inline-flex;align-items:center;min-height:44px}.nav nav a:hover{color:var(--accent)}#launcher-open{min-height:44px}
+footer{border-top:1px solid var(--line);border-bottom:0}.foot{padding-top:32px;padding-bottom:32px}select:focus-visible{outline:var(--focus-ring);outline-offset:3px}
+@media(max-width:600px){header{padding:12px 16px 0}.nav{padding:12px 16px;gap:4px}.nav nav{gap:0 16px}main,.foot{padding-left:20px;padding-right:20px}main{padding-top:40px}.panel{padding:20px}.home h1{font-size:clamp(40px,10vw,56px)}}
+@media(prefers-reduced-motion:reduce){.card,.workflow-link,.feature{transition:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.nav{background:#f9f7f2;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(forced-colors:active){.nav,.card,.workflow-link,.feature,.panel{border:1px solid CanvasText}button.primary{forced-color-adjust:auto}}
