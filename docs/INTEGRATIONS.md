@@ -1,6 +1,6 @@
 # Local agent integration (experimental)
 
-Lumi Dev exposes 24 explicitly allowlisted deterministic tools over local stdio MCP. No HTTP listener, account, remote tool calls or credentials are required. It uses the existing engine through short-lived worker threads. No dependencies are needed for these selected engines; Node 22+ required. The transport targets protocol revision 2025-11-25, not every MCP revision or client. Full client interoperability remains to be tested.
+Lumi Dev exposes 56 explicitly allowlisted deterministic tools over local stdio MCP. No HTTP listener, account, remote tool calls or credentials are required. It uses the existing engine through short-lived worker threads. No dependencies are needed for these selected engines; Node 22+ required. The transport targets protocol revision 2025-11-25, not every MCP revision or client. Full client interoperability remains to be tested.
 
 ## Agent first steps
 

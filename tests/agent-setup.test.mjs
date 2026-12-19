@@ -14,6 +14,6 @@ test('agent setup emits usable absolute client configuration',()=>{
 test('agent setup checks the real MCP server and rejects unknown options',()=>{
  const check=spawnSync(process.execPath,['scripts/agent-setup.mjs','--check'],{encoding:'utf8',timeout:35000});
  assert.equal(check.status,0,check.stderr);
- assert.match(check.stdout,/24 tools discovered/);
+ assert.match(check.stdout,/56 tools discovered/);
  assert.notEqual(spawnSync(process.execPath,['scripts/agent-setup.mjs','--invalid']).status,0);
 });

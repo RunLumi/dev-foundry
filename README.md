@@ -2,7 +2,7 @@
 
 **Get a useful engineering answer from the artifact you already have.** Lumi Dev is a local-first engineering workbench for checking API changes, understanding JSON, measuring AI workloads, and testing reliability assumptions. It runs in a browser, CLI, or local MCP client. No account or remote computation is required.
 
-There are 62 browser tools and 24 reviewed MCP tools. See the [live capability catalog](docs/AGENT_CATALOG.md) for exact coverage. A tool count is inventory, not evidence of accuracy or adoption. Current release state and open risks are in [PROGRESS](docs/PROGRESS.md).
+There are 62 browser tools and 56 reviewed MCP tools. See the [live capability catalog](docs/AGENT_CATALOG.md) for exact coverage. A tool count is inventory, not evidence of accuracy or adoption. Current release state and open risks are in [PROGRESS](docs/PROGRESS.md).
 
 ## Give an agent Lumi Dev
 
