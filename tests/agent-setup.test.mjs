@@ -26,7 +26,9 @@ test('agent setup installs and upgrades the skill only in the requested director
   const install=()=>spawnSync(process.execPath,['scripts/agent-setup.mjs','--install-skill',target],{encoding:'utf8'});
   assert.equal(install().status,0);
   const skill=resolve(target,'lumi-dev','SKILL.md');
+  const apiSkill=resolve(target,'lumi-api-compat','SKILL.md');
   assert.match(readFileSync(skill,'utf8'),/# Lumi Dev/);
+  assert.match(readFileSync(apiSkill,'utf8'),/# API compatibility review/);
   assert.equal(install().status,0);
   assert.match(readFileSync(skill,'utf8'),/Workflows/);
  }finally{rmSync(root,{recursive:true,force:true})}
