@@ -9,6 +9,9 @@ const urls=new Set();
 for(const t of catalog){assert.match(t.id,/^[a-z0-9-]+$/);assert.ok(!urls.has(t.id));urls.add(t.id);const html=await read(t.id+'/index.html');assert.ok(html.includes('https://runlumi.app/dev-tools/'+t.id+'/'));assert.ok(html.includes('id="run"'));assert.ok(html.includes('type="submit" disabled'));assert.ok(sitemap.includes('https://runlumi.app/dev-tools/'+t.id+'/'));assert.ok(!html.includes('http://localhost'));assert.ok(html.includes('How it works &amp; limitations')||html.includes('How it works & limitations'))}
 for(const p of ['assets/ui.mjs','assets/worker.mjs','assets/style.css','assets/sql-wasm-browser.wasm','catalog.json','404.html','_headers'])assert.ok((await stat(new URL(p,dir))).size>0,p);
 const ui=await read('assets/ui.mjs');assert.ok(Buffer.byteLength(ui)<180000,'Main UI must stay lightweight');
+const analytics=await read('assets/landing-analytics.js');assert.ok(analytics.includes('G-V8Y0WNBFML'));assert.ok(analytics.includes('location.pathname')&&!analytics.includes('location.search'),'Analytics page URLs omit query values');
+const headers=await read('_headers');assert.ok(headers.includes('https://www.googletagmanager.com')&&headers.includes('https://www.google-analytics.com'),'CSP allows Google Analytics on site routes');
+for(const p of ['index.html','about/index.html','scenarios/index.html','workflows/index.html','404.html',...catalog.map(t=>t.id+'/index.html')]){const html=await read(p);assert.ok(html.includes('landing-analytics.js'),p+' loads site analytics');assert.ok(html.includes('analytics-disclosure'),p+' has the site analytics disclosure');}
 console.log('Static release checks passed for '+catalog.length+' tool pages');
 
 for(const p of ['scenarios/index.html','scenarios.json'])assert.ok((await stat(new URL(p,dir))).size>0,p);
