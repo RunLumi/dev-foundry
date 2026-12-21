@@ -32,4 +32,4 @@ footer{border-top:1px solid var(--line);border-bottom:0}.foot{padding-top:32px;p
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.nav{background:#f9f7f2;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(forced-colors:active){.nav,.card,.workflow-link,.feature,.panel{border:1px solid CanvasText}button.primary{forced-color-adjust:auto}}
 
-.analytics-disclosure{max-width:72ch;margin:1.25rem auto 0;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+.analytics-disclosure{width:calc(100% - 2rem);box-sizing:border-box;max-width:72ch;margin:1.25rem auto 0;font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
