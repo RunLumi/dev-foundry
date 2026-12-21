@@ -45,7 +45,6 @@ jobs:
           home="$(curl -fsSL https://runlumi.app/dev-tools/)"
           tool="$(curl -fsSL https://runlumi.app/dev-tools/json-diff/)"
           printf '%s' "$home" | grep -q 'landing-analytics.js'
-          if printf '%s' "$tool" | grep -q 'landing-analytics.js'; then
-            echo 'Analytics loaded on a tool route'
-            exit 1
-          fi
+          printf '%s' "$tool" | grep -q 'landing-analytics.js'
+          printf '%s' "$home" | grep -q 'analytics-disclosure'
+          printf '%s' "$tool" | grep -q 'analytics-disclosure'
