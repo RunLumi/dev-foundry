@@ -31,6 +31,10 @@ Core product remains local-only. No user artifacts, input values, prompts, raw s
 
 No purchased reviews, backlinks, fake traffic, mass outreach, scraping private data, doorway pages, AI-generated filler, or misleading superiority claims. Search and AI discoverability follow usefulness and crawlability; no ranking guarantee. Keep canonical URLs and sitemap consistent, add real examples and source links, and localize only when quality can be sustained.
 
+## Telling search engines about changes
+
+After each deploy from `main`, the `indexnow` job in `ci.yml` runs [`scripts/indexnow.mjs`](../scripts/indexnow.mjs). It sends the public URLs of new, edited and removed pages to IndexNow (Bing, Yandex, Seznam, Naver and others; not Google). No visitor data or tool input is sent. The record of accepted pages lives in the GitHub Actions cache; without it (the first run, or after GitHub drops a cache unused for 7 days) every page is sent. A failed send is a warning on the run, and the pages go out with the next deploy. The key is public by design: the build publishes it as `/dev-tools/<key>.txt`. "Accepted" means received, not indexed; measure indexing in Bing Webmaster Tools.
+
 ## Experiments
 
 | Hypothesis | Cheapest test | Continue when | Otherwise |

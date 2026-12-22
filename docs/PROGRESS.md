@@ -1,3 +1,9 @@
+# Progress — IndexNow after deploys (2026-12-22)
+
+- Added an `indexnow` CI job that reports new, edited and removed `/dev-tools/` pages after a deploy. Reason: the root `robots.txt` does not list this sitemap (66 URLs), so search engines had no direct pointer to it. See GROWTH, "Telling search engines about changes".
+- No tool, UI or privacy change. Indexing and traffic effects are unknown until measured.
+- Next: add `/dev-tools/sitemap.xml` to the root `robots.txt` (other repository, owner action) and read index coverage in Bing Webmaster Tools and Search Console.
+
 # Progress — update (2026-12-19)
 
 - Migrated public assets and offline scope to `/dev-tools/` per owner request; Worker local routing returns a redirect from the bare path and 200 for the homepage and a tool page. Production routing and rollback remain unverified.

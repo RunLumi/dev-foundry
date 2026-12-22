@@ -47,3 +47,31 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # Separate from deploy: search engines can refuse a new key for a while, so this job may wait up to half an hour.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Read which pages IndexNow has accepted
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: indexnow-accepted.json
+          key: indexnow-accepted-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-accepted-
+      - name: Tell IndexNow about changed pages
+        run: node scripts/indexnow.mjs indexnow-accepted.json
+      - name: Keep the record for the next deploy
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: indexnow-accepted.json
+          key: indexnow-accepted-${{ github.run_id }}-${{ github.run_attempt }}
