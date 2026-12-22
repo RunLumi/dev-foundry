@@ -39,3 +39,11 @@ test('editing invalidates report CSV and other exports',async({page})=>{
  await page.goto('/dev-tools/json-diff/');await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete');await expect(page.getByRole('button',{name:'Download changes CSV',exact:true})).toBeVisible();
  await page.locator('#field-after').fill('{}');await expect(page.getByRole('button',{name:'Download changes CSV',exact:true})).toHaveCount(0);await expect(page.locator('#download')).toBeDisabled();
 });
+
+for(const width of [320,1280])test('footer links the other RunLumi sections at '+width+' px',async({page})=>{
+ await page.setViewportSize({width,height:844});await page.goto('/dev-tools/json-diff/');
+ const links=page.getByRole('navigation',{name:'More from RunLumi'}).getByRole('link');
+ await expect(links).toHaveText(['Agent skills','Mac apps','Windows apps','iPhone and Android apps','Mobile games','Browser games']);
+ for(const link of await links.all())expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});

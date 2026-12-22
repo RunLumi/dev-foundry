@@ -26,3 +26,6 @@ const homeHtml=await read('index.html');
 assert.ok(sitemap.includes('https://runlumi.app/dev-tools/workflows/'));
 for(const w of workflows){assert.ok(workflowHtml.includes('id="'+w.id+'"'));assert.ok(homeHtml.includes('/dev-tools/workflows/#'+w.id));for(const id of [...w.steps.map(s=>s.tool),...w.supporting]){assert.ok(workflowHtml.includes('href="/dev-tools/'+id+'/"'));assert.ok((await read(id+'/index.html')).includes('/dev-tools/workflows/#'+w.id));}}
 console.log('Validated '+workflows.length+' task-oriented workflows');
+
+const sections=['/skills/','/mac-apps/','/windows/','/apps/','/games/','/webgames'];
+for(const p of ['index.html','about/index.html','scenarios/index.html','workflows/index.html','404.html',...catalog.map(t=>t.id+'/index.html')]){const nav=(await read(p)).match(/<nav class="sections"[\s\S]*?<\/nav>/)?.[0]||'';assert.deepEqual([...nav.matchAll(/href="([^"]*)"/g)].map(m=>m[1]),sections,p+' links the other RunLumi sections');}
