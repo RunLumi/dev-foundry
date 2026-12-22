@@ -1,3 +1,10 @@
+# Progress — links to the other RunLumi sections (2026-12-23)
+
+- Every `/dev-tools/` page footer now links `/skills/`, `/mac-apps/`, `/windows/`, `/apps/`, `/games/` and `/webgames`. Before, these pages linked only the RunLumi homepage, which itself links two sections.
+- `check:static` checks the links on every page; a browser test checks names, touch size and overflow at 320 and 1280 px. No tool, input or privacy change. Traffic effect is unknown until measured.
+- Results on Node 24.22.2, on the working tree before the commit: core 155/155, unit 208/208, build and static checks passed, Chromium 81/81. No blockers.
+- Next: read referrals between sections in Google Analytics (owner access needed).
+
 # Progress — IndexNow after deploys (2026-12-22)
 
 - Added an `indexnow` CI job that reports new, edited and removed `/dev-tools/` pages after a deploy. Reason: the root `robots.txt` does not list this sitemap (66 URLs), so search engines had no direct pointer to it. See GROWTH, "Telling search engines about changes".
