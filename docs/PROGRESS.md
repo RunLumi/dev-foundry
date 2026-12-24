@@ -1,3 +1,12 @@
+# Progress — the OpenAPI comparison tells breaking from safe (2026-12-25)
+
+- `/dev-tools/api-compatibility/` is now titled "OpenAPI Diff & Breaking Change Detector" and starts with an example of six changes. Static text explains the example, which changes break a request or a response, what "review" means, and that Swagger 2.0 must be converted first.
+- The engine (`src/openapi-schema.mjs`) compares by direction. Before, almost every schema change was "review", even string to integer, and changes inside arrays were one line. New result field `compatible` and severity `compatible`; breaking changes come first. CLI and MCP share it. **CLI exit codes change with it:** a schema change that breaks clients now exits 2 instead of 3, and a safe one exits 0 instead of 3.
+- A path parameter that is only renamed no longer counts as a removed operation. Parts behind external references are "review", never "breaking".
+- Fix of an existing tool under the M1 freeze, not a new tool. Reason: Google completes "openapi diff", "openapi breaking changes" and "openapi breaking change" in ten ways each (read 2026-12-25; no volumes).
+- Check against an independent validator: 30,000 random pairs of schemas, values tested with `@cfworker/json-schema`; no "breaking" without a refused value and no "safe" with one (undeclared fields left aside). The script is not in the repository. Schemas with `allOf`, `oneOf`, patterns and formats were not part of it.
+- Next: read Google Analytics users on this page (owner access needed); decide on Swagger 2.0 input.
+
 # Progress — the cron tool explains expressions (2026-12-25)
 
 - `/dev-tools/cron-explainer/` says in English what an expression means, starts from the present time instead of a fixed past date, warns about the usual mistakes, and lists 19 common schedules and five surprising ones as static text. Names (MON, JAN) and shortcuts (@daily) work. Leap days are found (the search was limited to 366 days). CLI and MCP share the engine (`src/cron.mjs`); input and output field names are unchanged, `meaning`, `expression`, `warnings` and `day` are new, and `searchLimit` is now 3000 days.
