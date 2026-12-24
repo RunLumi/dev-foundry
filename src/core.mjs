@@ -1,3 +1,4 @@
+import {explainCron} from './cron.mjs';
 function num(v,min=0,max=1e12){const n=Number(v);if(v===""||v===null||!Number.isFinite(n)||n<min||n>max)throw Error("Expected a number from "+min+" to "+max);return n}
 
 function integer(v,min=0,max=100000){const n=num(v,min,max);if(!Number.isInteger(n))throw Error("Expected an integer");return n}
@@ -136,9 +137,9 @@ export const catalog = [
   },
   {
     "id": "cron-explainer",
-    "title": "Cron Expression Playground",
+    "title": "Cron Expression Explainer & Next Run Times",
     "category": "Calculate",
-    "description": "Enumerate upcoming UTC execution times for standard five-field cron expressions.",
+    "description": "Read a cron expression in plain English, see its next run times, and copy common schedules such as every 5 minutes or every weekday.",
     "fields": [
       {
         "key": "expression",
@@ -148,18 +149,18 @@ export const catalog = [
       },
       {
         "key": "start",
-        "label": "Start UTC (ISO 8601)",
-        "value": "2026-12-14T08:00:00Z",
+        "label": "Show runs after (now or UTC time)",
+        "value": "now",
         "kind": "text"
       },
       {
         "key": "count",
-        "label": "Occurrences",
+        "label": "Number of runs (1 to 30)",
         "value": 10,
         "kind": "number"
       }
     ],
-    "notes": "UTC only. Numeric five-field cron; no seconds, names, L/W/# or time-zone/DST support. Day matching follows conventional Vixie-style wildcard/OR behavior.",
+    "notes": "Run times are in UTC, without daylight saving time. Takes five fields, names such as MON or JAN, and shortcuts such as @daily. Seconds, years, L, W, # and ? are not supported. When both day fields are set, one match is usually enough; the tool warns where Linux cron (cronie) and Kubernetes differ.",
     "status": "working-mvp"
   },
   {
@@ -1099,7 +1100,7 @@ export const engines = {
 "database-schema-diff": v=>({changes:diff(object(v.before),object(v.after))}),
 "json-visualizer": v=>{const rows=[];function visit(x,p,d){if(d>40||rows.length>=10000)throw Error("JSON too complex");rows.push({path:p,type:x===null?"null":Array.isArray(x)?"array":typeof x,value:x&&typeof x==="object"?Object.keys(x).length+" children":x});if(x&&typeof x==="object")for(const [k,y] of Object.entries(x))visit(y,p+"/"+k.replaceAll("~","~0").replaceAll("/","~1"),d+1)}visit(parse(v.input),"$",0);return {nodes:rows.length,tree:rows}},
 "json-diff": v=>({changes:diff(parse(v.before),parse(v.after))}),
-"cron-explainer": v=>{function field(s,min,max,dow=false){const set=new Set(),spanMax=dow?6:max,stepMax=spanMax-min+1;for(const item of s.split(",")){const parts=item.split("/");if(parts.length>2)throw Error("Invalid step");if(parts[1]!==undefined&&!/^\d+$/.test(parts[1]))throw Error("Invalid step");const step=parts[1]===undefined?1:integer(parts[1],1,stepMax);const a=parts[0];let lo,hi;if(a==="*"){lo=min;hi=spanMax}else if(/^\d+-\d+$/.test(a)){[lo,hi]=a.split("-").map(Number)}else if(/^\d+$/.test(a)){lo=Number(a);if(parts[1]!==undefined){if(dow&&lo===7)lo=0;hi=spanMax}else hi=lo}else throw Error("Unsupported cron syntax");if(lo<min||hi>max||lo>hi)throw Error("Cron field out of range");for(let i=lo;i<=hi;i+=step)set.add(dow&&i===7?0:i)}return set}const p=String(v.expression??"").trim().split(/\s+/);if(p.length!==5)throw Error("Expected 5 fields");const [m,h,d,mo,w]=[field(p[0],0,59),field(p[1],0,23),field(p[2],1,31),field(p[3],1,12),field(p[4],0,7,true)];const start=String(v.start??"").trim();if(!/Z$/.test(start))throw Error("Use UTC timestamp ending Z");let t=Date.parse(start);if(!Number.isFinite(t))throw Error("Invalid date");t=Math.floor(t/60000)*60000+60000;const count=integer(v.count,1,30),domWild=p[2]==="*",dowWild=p[4]==="*",rows=[];for(let i=0;i<527040&&rows.length<count;i++,t+=60000){const x=new Date(t),dm=d.has(x.getUTCDate()),dw=w.has(x.getUTCDay());const day=domWild?dw:dowWild?dm:dm||dw;if(m.has(x.getUTCMinutes())&&h.has(x.getUTCHours())&&mo.has(x.getUTCMonth()+1)&&day)rows.push({utc:x.toISOString()})}return {occurrences:rows,searchLimit:"366 days",complete:rows.length===count}},
+"cron-explainer": explainCron,
 "regex-playground": v=>{const flags=String(v.flags);const re=new RegExp(v.pattern,flags.includes("g")?flags:flags+"g");const input=String(v.input);if(input.length>200000)throw Error("Input too long");const matches=[];for(const m of input.matchAll(re)){matches.push({index:m.index,match:m[0],groups:m.slice(1),named:m.groups||null});if(matches.length>=500)break}return {matches,limit:500}},
 "jwt-decoder": v=>{const p=String(v.token).split(".");if(p.length!==3)throw Error("Expected three JWT segments");function dec(s){const x=s.replaceAll("-","+").replaceAll("_","/");return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x),c=>c.charCodeAt(0))))}return {header:dec(p[0]),claims:dec(p[1]),signatureVerified:false,warning:"Decoded claims are untrusted."}},
 "jwt-verifier": async v=>{const p=String(v.token).split(".");if(p.length!==3)throw Error("Expected three JWT segments");const dec=s=>Uint8Array.from(atob(s.replaceAll("-","+").replaceAll("_","/")),c=>c.charCodeAt(0));const header=JSON.parse(new TextDecoder().decode(dec(p[0])));if(header.alg!=="HS256")throw Error("Only HS256 is supported");if(!v.secret)throw Error("Secret required");const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(v.secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]);const valid=await crypto.subtle.verify("HMAC",key,dec(p[2]),new TextEncoder().encode(p[0]+"."+p[1]));return {signatureValid:valid,claimsValidated:false,algorithm:"HS256",warning:"Does not validate expiration, issuer, audience, or authorization."}},

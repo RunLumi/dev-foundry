@@ -17,7 +17,7 @@ const aliases={
   "cidr-calculator": "subnet mask ipv4 ip network",
   "agent-trace-viewer": "spans telemetry observability llm agent execution",
   "regex-playground": "regular expression tester regex match",
-  "cron-explainer": "schedule cron expression next run",
+  "cron-explainer": "schedule crontab cron expression generator next run every 5 minutes weekday",
   "dependency-risk": "sbom license package vulnerability review",
   "mermaid-editor": "diagram flowchart sequence architecture",
   "timestamp-converter": "unix epoch date time convert",

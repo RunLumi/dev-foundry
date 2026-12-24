@@ -1,3 +1,10 @@
+# Progress — the cron tool explains expressions (2026-12-25)
+
+- `/dev-tools/cron-explainer/` says in English what an expression means, starts from the present time instead of a fixed past date, warns about the usual mistakes, and lists 19 common schedules and five surprising ones as static text. Names (MON, JAN) and shortcuts (@daily) work. Leap days are found (the search was limited to 366 days). CLI and MCP share the engine (`src/cron.mjs`); input and output field names are unchanged, `meaning`, `expression`, `warnings` and `day` are new, and `searchLimit` is now 3000 days.
+- Fix of an existing tool under the M1 freeze, not a new tool. Reason: people search for "cron expression every 5 minutes" (Google completes it in ten ways, read 2026-12-25; no volumes), while the page called itself an explainer in its address and only listed times.
+- Schedulers differ when both day fields are set and one is a step such as `*/2`: the cronie source needs both to match, robfig/cron v3 (Kubernetes) needs either. The tool keeps its earlier either-match result and warns with the next run on Linux. `*/1` and a `*` inside a list now count as unrestricted, as in Kubernetes; before, `0 0 */1 * 1` ran every day.
+- Next: compare Google Analytics users on this page with the days before (owner access needed).
+
 # Progress — links to the other RunLumi sections (2026-12-23)
 
 - Every `/dev-tools/` page footer now links `/skills/`, `/mac-apps/`, `/windows/`, `/apps/`, `/games/` and `/webgames`. Before, these pages linked only the RunLumi homepage, which itself links two sections.
