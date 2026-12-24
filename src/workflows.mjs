@@ -6,7 +6,7 @@ export const workflows = [
     { tool: 'json-schema-validator', job: 'Validate the result against the actual expected schema.' }
   ], supporting: ['json-pointer', 'json-to-types', 'json-yaml-converter', 'text-diff'], finish: 'A corrected, validated document and a reversible change you can review. Transfer artifacts explicitly using local files; no automatic cross-tool storage.' },
   { id: 'api-network', title: 'Check APIs and network performance', description: 'Catch contract changes and investigate what happened in recorded browser requests.', steps: [
-    { tool: 'api-compatibility', job: 'Compare the old and new OpenAPI files; review breaking changes and unresolved constructs.' },
+    { tool: 'api-compatibility', job: 'Compare the old and new OpenAPI or Swagger files; review breaking changes and unresolved constructs.' },
     { tool: 'har-analyzer', job: 'Inspect a sanitized HAR capture for latency, HTTP errors and missing measurements.' },
     { tool: 'har-comparison', job: 'Compare captures taken under equivalent workloads and cache conditions.' }
   ], supporting: ['http-request-inspector', 'openapi-visualizer', 'streaming-debugger', 'webhook-inspector'], finish: 'A reviewable contract or network report. A clean comparison is not a guarantee, and capture-level changes do not prove causation.' },

@@ -62,7 +62,7 @@ for(const width of [320,1280])test('cron page explains a listed schedule at '+wi
 test('cron schedules are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/cron-explainer/');await expect(page.locator('[data-cron="*/5 * * * *"]')).toBeVisible();await ctx.close()});
 for(const width of [320,1280])test('OpenAPI example and rules at '+width+' px',async({page})=>{
  await page.setViewportSize({width,height:844});await page.goto('/dev-tools/api-compatibility/');
- await expect(page.locator('h1')).toHaveText('OpenAPI Diff & Breaking Change Detector');
+ await expect(page.locator('h1')).toHaveText('OpenAPI & Swagger Diff: Find Breaking Changes');
  await page.getByRole('button',{name:'Run locally'}).click();
  await expect(page.locator('#status')).toContainText('Complete',{timeout:20000});
  const rows=page.locator('#output tbody tr');await expect(rows).toHaveCount(6);
@@ -70,4 +70,13 @@ for(const width of [320,1280])test('OpenAPI example and rules at '+width+' px',a
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  for(const cell of await page.locator('.rule-table th, .rule-table td').all())expect(await cell.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
 });
-test('OpenAPI rules are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/api-compatibility/');await expect(page.locator('.rule-table')).toHaveCount(2);await expect(page.getByRole('row',{name:/Required property becomes optional Safe Breaking/})).toBeVisible();await ctx.close()});
+test('OpenAPI rules are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/api-compatibility/');await expect(page.locator('.rule-table')).toHaveCount(3);await expect(page.getByRole('row',{name:/Required property becomes optional Safe Breaking/})).toBeVisible();await ctx.close()});
+test('two Swagger 2.0 files are compared in the browser',async({page})=>{
+ const spec=type=>'swagger: "2.0"\nproduces: [application/json]\npaths:\n  /users:\n    get:\n      responses:\n        "200":\n          description: OK\n          schema:\n            type: '+type+'\n';
+ await page.goto('/dev-tools/api-compatibility/');
+ await page.locator('#field-before').fill(spec('string'));await page.locator('#field-after').fill(spec('integer'));
+ await page.getByRole('button',{name:'Run locally'}).click();
+ await expect(page.locator('#status')).toContainText('Complete',{timeout:20000});
+ await expect(page.locator('#output tbody tr')).toHaveCount(1);
+ await expect(page.locator('#output tbody tr')).toContainText('Schema type changed: response/200/application/json (string → integer)');
+});

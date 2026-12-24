@@ -34,6 +34,14 @@ export const rules = [
   ['Enum value added', 'compatible', 'breaking'],
   ['Maximum length lowered', 'breaking', 'compatible'],
 ];
+const swaggerTerms = [
+  ['host, basePath, schemes', 'Server address'],
+  ['consumes, produces', 'Media types of requests and responses'],
+  ['in: body', 'Request body'],
+  ['in: formData', 'Fields of a form body'],
+  ['collectionFormat', 'How a list is written in a parameter'],
+  ['x-nullable', 'Whether a value may be null'],
+];
 const words = {breaking: 'Breaking', review: 'Review', addition: 'Safe', compatible: 'Safe'};
 
 export function openapiGuide(esc) {
@@ -45,5 +53,5 @@ export function openapiGuide(esc) {
 <section aria-labelledby="openapi-rules"><h2 id="openapi-rules">Which OpenAPI changes are breaking?</h2><p>It depends on the direction. A request breaks when the server accepts less than before. A response breaks when it can hold something the old contract ruled out, or no longer guarantees something it promised.</p>${table(['Change', 'In a request', 'In a response'], rows)}<p>If the new request schema sets <code>additionalProperties: false</code>, a removed property is breaking instead.</p>
 <h3>Changes to operations</h3><p>Breaking: an operation is removed, a parameter or request body becomes required, a success status such as 200 is removed, or a media type that a request or a successful response used is removed. For review: a parameter is removed, a path parameter is renamed, or the security requirements, servers or operation ID change. Safe: a new optional parameter, or a new operation unless an existing path with a parameter already matches it.</p></section>
 <section aria-labelledby="openapi-review"><h2 id="openapi-review">When the answer is “review”</h2><p>Some changes cannot be settled from the two files alone. Schemas that use <code>allOf</code>, <code>oneOf</code> or <code>anyOf</code>, changed patterns and formats, and external references are listed for review.</p><p>A property marked <code>readOnly</code> in a request, or <code>writeOnly</code> in a response, is also left for review.</p></section>
-<section aria-labelledby="openapi-swagger"><h2 id="openapi-swagger">Can it compare Swagger 2.0 files?</h2><p>Not directly. This page reads OpenAPI 3.0 and 3.1. Convert both Swagger 2.0 files with the same converter first, so that differences between converters do not show up as API changes.</p></section>`;
+<section aria-labelledby="openapi-swagger"><h2 id="openapi-swagger">Comparing Swagger 2.0 files</h2><p>Paste two Swagger 2.0 files as they are. No conversion is needed, and the same rules apply. You can also put a Swagger 2.0 file on one side and an OpenAPI 3 file on the other, to check that a migration did not change the API.</p>${table(['In Swagger 2.0', 'Compared as'], swaggerTerms.map(([from, to]) => '<tr><td><code>' + from.split(', ').map(esc).join('</code>, <code>') + '</code></td><td>' + esc(to) + '</td></tr>').join(''))}<p>If only one file states its media types, or a path prefix moves between <code>basePath</code> and the paths, the change is listed for review. A comparison across versions is never reported as clean, because the two formats cannot say exactly the same things.</p></section>`;
 }
