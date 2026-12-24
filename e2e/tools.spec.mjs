@@ -47,3 +47,16 @@ for(const width of [320,1280])test('footer links the other RunLumi sections at '
  for(const link of await links.all())expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
+
+for(const width of [320,1280])test('cron page explains a listed schedule at '+width+' px',async({page})=>{
+ await page.setViewportSize({width,height:844});await page.goto('/dev-tools/cron-explainer/');
+ await page.getByRole('button',{name:'Explain 0 9 * * 1-5, Every weekday at 09:00'}).click();
+ await expect(page.locator('.result-meaning')).toHaveText('At 09:00, Monday to Friday.');
+ await expect(page.getByLabel('Cron expression')).toHaveValue('0 9 * * 1-5');await expect(page.locator('#result-title')).toBeFocused();await expect(page.locator('.result-meaning')).toBeInViewport();
+ await expect(page.locator('#output tbody tr')).toHaveCount(10);
+ expect(Date.parse(await page.locator('#output tbody td').first().textContent())).toBeGreaterThan(Date.now());
+ await page.getByLabel('Cron expression').fill('* 5 * * *');await page.getByRole('button',{name:'Run locally'}).click();
+ await expect(page.locator('.result-notice')).toContainText('60 times');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+});
+test('cron schedules are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/cron-explainer/');await expect(page.locator('[data-cron="*/5 * * * *"]')).toBeVisible();await ctx.close()});

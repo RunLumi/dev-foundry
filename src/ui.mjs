@@ -47,7 +47,8 @@ if(form){
   if(group.count>group.items.length)box.append(node('p','More notices are available in the full JSON export.'));
   output.append(box);
  }
- const facts=node('div');facts.className='facts';const noticeKeys=new Set(notices.map(n=>n.key));const scalars=Object.entries(result).filter(([k,v])=>!noticeKeys.has(k)&&(v===null||typeof v!=='object'));
+ if(tool.id==='cron-explainer'){const meaning=node('p',result.meaning);meaning.className='result-meaning';output.prepend(meaning)}
+ const facts=node('div');facts.className='facts';const noticeKeys=new Set([...notices.map(n=>n.key),...(tool.id==='cron-explainer'?['meaning']:[])]);const scalars=Object.entries(result).filter(([k,v])=>!noticeKeys.has(k)&&(v===null||typeof v!=='object'));
  for(const [k,v] of scalars.slice(0,30)){const item=node('div');item.append(node('span',previewText(k,100).replace(/([a-z])([A-Z])/g,'$1 $2')),node('strong',previewText(v,300)));facts.append(item)}
  if(facts.childNodes.length)output.append(facts);
  if(scalars.length>30)output.append(node('p','Additional fields are in the full JSON export.'));
@@ -72,6 +73,7 @@ if(form){
  }
  async function execute(){if(run.disabled)return;stop();clearResult();const current=++revision;run.disabled=true;cancel.disabled=false;status.textContent='Running locally…';output.replaceChildren();const input=Object.fromEntries(new FormData(form).entries());if(JSON.stringify(input).length>1200000){status.textContent='Input exceeds size limit.';stop();return}if(domTools.has(tool.id)){try{const {runDom}=await import('./dom-tools.mjs');const result=await runDom(tool.id,input);if(current!==revision)return;acceptJSON(serializeResult(result));}catch(e){if(current===revision)status.textContent='Error: '+e.message}finally{if(current===revision)stop()}return}try{worker=new Worker('/dev-tools/assets/worker.mjs',{type:'module'})}catch{stop();status.textContent='Unable to start local execution.';return}worker.onmessage=({data})=>{if(current!==revision)return;stop();if(data.ok){acceptJSON(data.json);}else{status.textContent='Error: '+data.error}};worker.onerror=()=>{if(current!==revision)return;stop();status.textContent='Tool failed to initialize or execute.'};timer=setTimeout(()=>{revision++;stop();status.textContent='Execution timed out after 15 seconds.'},15000);worker.postMessage({id:tool.id,input});}
  form.addEventListener('submit',e=>{e.preventDefault();execute()});
+ for(const button of document.querySelectorAll('[data-cron]')){button.disabled=false;button.addEventListener('click',()=>{const target=form.elements.namedItem('expression');target.value=button.dataset.cron;target.dispatchEvent(new Event('input',{bubbles:true}));const title=$('#result-title');title.tabIndex=-1;title.focus({preventScroll:true});title.scrollIntoView({block:'start'});execute()})}
  cancel.addEventListener('click',()=>{revision++;stop();clearResult();status.textContent='Cancelled.'});
  $('#reset').addEventListener('click',()=>{revision++;stop();form.reset();scenarioShare.hidden=true;clearResult();status.textContent='Default example restored.'});
  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastJSON);status.textContent='Copied. Review for sensitive data before sharing.'}catch{status.textContent='Clipboard unavailable. Use download.'}});
