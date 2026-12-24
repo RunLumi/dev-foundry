@@ -1,3 +1,13 @@
+# Progress — the API comparison reads Swagger 2.0 (2026-12-25)
+
+- `/dev-tools/api-compatibility/` compares two Swagger 2.0 files, or a Swagger 2.0 file with an OpenAPI 3 one, without conversion. Before, it refused them. `src/swagger.mjs` reads the document in the OpenAPI 3 shape; browser, CLI and MCP share it.
+- Fix of an existing tool under the M1 freeze, not a new tool. Reason: Google completes "swagger diff online", "swagger compare online" and "compare swagger files online" (read 2026-12-25; no volumes).
+- Changes for OpenAPI 3 files too: the same schema change in several media types is one entry ("application/json and 2 more"); a new root server address is one entry, not one for every operation; stating a default `style` or `explode` is no longer a change; a path prefix that moves between the server address and the paths is "review", not "breaking". Reference expansion may reach 250,000 nodes (was 60,000), because the Swagger file of Gitea needs 89,000.
+- Check against an independent converter (`swagger2openapi` 7.0.8, not in the repository): for the Swagger Petstore, Docker Engine API 1.40 to 1.41 and 1.43 to 1.44, and Gitea 1.20 to 1.22, comparing the originals and comparing the converted files gave the same number of breaking, review, safe and compatible entries.
+- Fixed on the way, for OpenAPI 3 as well: past 24 levels the resolver replaced values with `null`, which could show up as false "breaking" entries when two files nest differently. It now leaves the reference in place, and the comparison asks for a review.
+- Limits: 50 media types in one `consumes` or `produces` list; 20 base paths for matching moved paths. Results on Node 24.22.2: 278/278 unit tests, 225/225 core, build and static checks passed, Chromium 88/88. Not checked: Safari, Firefox, a screen reader.
+- Next: read Google Analytics users on this page (owner access needed).
+
 # Progress — the OpenAPI comparison tells breaking from safe (2026-12-25)
 
 - `/dev-tools/api-compatibility/` is now titled "OpenAPI Diff & Breaking Change Detector" and starts with an example of six changes. Static text explains the example, which changes break a request or a response, what "review" means, and that Swagger 2.0 must be converted first.

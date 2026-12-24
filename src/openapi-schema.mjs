@@ -6,7 +6,7 @@ function canonical(x) {
   if (Array.isArray(x)) return x.map(canonical);
   return record(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, canonical(x[k])])) : x;
 }
-const key = x => JSON.stringify(canonical(x));
+export const key = x => JSON.stringify(canonical(x));
 export const equal = (a, b) => key(a) === key(b);
 
 // These can repeat, relax or cancel a rule next to them, so nothing beside or below them is called certain.
@@ -26,7 +26,7 @@ function typeSet(schema, version) {
   const types = Array.isArray(schema.type) ? schema.type : [schema.type];
   if (!types.length || types.some(t => typeof t !== 'string')) return null;
   const set = new Set(types);
-  if (version.startsWith('3.0') && schema.nullable === true) set.add('null');
+  if (/^(2|3\.0)/.test(version) && schema.nullable === true) set.add('null');
   if (!Array.isArray(schema.enum)) return set;
   // An enum allows only the types of its own values.
   const listed = new Set(schema.enum.map(kind).map(t => t === 'integer' && !set.has(t) && set.has('number') ? 'integer' : has(set, t) ? t : null));

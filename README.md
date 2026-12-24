@@ -30,7 +30,7 @@ node src/cli.mjs run cidr-calculator - <<'JSON'
 JSON
 ```
 
-It returns the normalized network and related range details. To compare two OpenAPI files locally, run:
+It returns the normalized network and related range details. To compare two OpenAPI 3 or Swagger 2.0 files locally, run:
 
 ```sh
 node src/cli.mjs compare old.yaml new.yaml

@@ -165,10 +165,6 @@ test('breaking changes come first', () => {
   const result = compare('request', object({a: text, b: text, c: text}), object({c: whole, d: text}));
   assert.deepEqual(severities(result), ['breaking', 'review', 'review', 'addition']);
 });
-test('Swagger 2.0 is named in the error', async () => {
-  await assert.rejects(compareSpecFiles({before: 'swagger: "2.0"\npaths: {}\n', after: exampleAfter}), /Swagger 2\.0/);
-  await assert.rejects(compareSpecFiles({before: 'swagger: 2.0\npaths: {}\n', after: exampleAfter}), /Swagger 2\.0/);
-});
 test('the page states what the example really gives', async () => {
   const result = await compareSpecFiles({before: exampleBefore, after: exampleAfter});
   assert.deepEqual(result.changes.map(c => [c.operation, c.severity, c.reason]), [
@@ -183,4 +179,27 @@ test('the page states what the example really gives', async () => {
   const html = openapiGuide(String);
   assert.match(html, /four breaking changes and two safe ones/);
   for (const [name] of rules) assert.ok(html.includes('<td>' + name + '</td>'), name);
+});
+test('a part that is nested too deeply to read is never called breaking', () => {
+  const levels = 14, name = i => '#/components/schemas/L' + i;
+  const schemas = Object.fromEntries(Array.from({length: levels}, (_, i) => ['L' + i, i === levels - 1 ? {type: 'string', enum: ['a', 'b']} : object({next: {$ref: name(i + 1)}}, ['next'])]));
+  const at = path => ({openapi: '3.0.3', paths: {'/a': {post: {responses: {200: path}}}}, components: {schemas, responses: {R: {description: 'x', content: json({$ref: name(0)})}}}});
+  const inline = at({description: 'x', content: json({$ref: name(0)})}), shared = at({$ref: '#/components/responses/R'}), wrapped = structuredClone(inline);
+  wrapped.components.schemas.L0 = schemas.L1;
+  for (const [before, after] of [[inline, shared], [shared, inline], [inline, wrapped], [wrapped, inline]]) assert.equal(compareOpenAPI({before, after}).changes.filter(c => /enum/i.test(c.reason)).length, 0);
+  assert.ok(compareOpenAPI({before: inline, after: inline}).unresolved.includes('Reference depth exceeded'));
+  let deep = text; for (let i = 0; i < 1000; i++) deep = {not: deep};
+  assert.ok(compare('request', deep, deep).unresolved.includes('Nesting depth exceeded'));
+});
+test('many different media types are compared quickly', () => {
+  const content = Object.fromEntries(Array.from({length: 13000}, (_, i) => ['a/' + i, {schema: {maxLength: i}}])), start = performance.now();
+  assert.equal(compareOpenAPI({before: side.response(content), after: side.response(content)}).changes.length, 0);
+  assert.ok(performance.now() - start < 5000);
+});
+test('many server addresses stay bounded and are reported', () => {
+  const at = () => ({openapi: '3.0.3', servers: Array.from({length: 20000}, (_, i) => ({url: '/v' + i})), paths: Object.fromEntries(Array.from({length: 5000}, (_, i) => ['/a' + i, {get: {responses: {200: {}}}}]))});
+  assert.match(compareOpenAPI({before: at(), after: at()}).unresolved.join(), /base paths/);
+});
+test('unknown operation fields of OpenAPI 3 still need a review', () => {
+  assert.deepEqual(severities(compareOpenAPI({before: api({}), after: api({produces: ['a/b']})})), ['review']);
 });
