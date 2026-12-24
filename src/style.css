@@ -37,3 +37,4 @@ footer{border-top:1px solid var(--line);border-bottom:0}.foot{padding-top:32px;p
 
 .result-meaning{font-size:22px;line-height:1.35;font-weight:600;color:var(--heading);margin:4px 0 16px;overflow-wrap:anywhere}
 .cron-table td,.cron-table th{padding:4px 8px;font-size:15px;max-width:none}.cron-table button{font:14px var(--font-mono);white-space:nowrap;padding:8px 12px}.cron-table button:disabled{opacity:1;color:var(--ink)}.cron-table button:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}
+.rule-table{table-layout:fixed;width:100%}.rule-table td,.rule-table th{padding:8px;font-size:15px;max-width:none;white-space:normal;overflow-wrap:break-word;vertical-align:top}.rule-table .breaking{font-weight:700}@media(min-width:700px){#openapi-example~.rule-table th:last-child{width:58%}}

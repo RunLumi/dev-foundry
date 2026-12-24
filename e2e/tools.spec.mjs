@@ -60,3 +60,14 @@ for(const width of [320,1280])test('cron page explains a listed schedule at '+wi
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 test('cron schedules are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/cron-explainer/');await expect(page.locator('[data-cron="*/5 * * * *"]')).toBeVisible();await ctx.close()});
+for(const width of [320,1280])test('OpenAPI example and rules at '+width+' px',async({page})=>{
+ await page.setViewportSize({width,height:844});await page.goto('/dev-tools/api-compatibility/');
+ await expect(page.locator('h1')).toHaveText('OpenAPI Diff & Breaking Change Detector');
+ await page.getByRole('button',{name:'Run locally'}).click();
+ await expect(page.locator('#status')).toContainText('Complete',{timeout:20000});
+ const rows=page.locator('#output tbody tr');await expect(rows).toHaveCount(6);
+ await expect(rows.first()).toContainText('breaking');await expect(rows.last()).toContainText('addition');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ for(const cell of await page.locator('.rule-table th, .rule-table td').all())expect(await cell.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+});
+test('OpenAPI rules are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/api-compatibility/');await expect(page.locator('.rule-table')).toHaveCount(2);await expect(page.getByRole('row',{name:/Required property becomes optional Safe Breaking/})).toBeVisible();await ctx.close()});

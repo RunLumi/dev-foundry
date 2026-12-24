@@ -3,7 +3,7 @@ const aliases={
   "json-patch": "rfc 6902 apply rollback patch update payload",
   "json-pointer": "rfc 6901 path nested payload",
   "json-visualizer": "pretty print format tree inspect payload json formatter",
-  "api-compatibility": "swagger openapi contract breaking changes api version backward compatibility",
+  "api-compatibility": "swagger openapi diff compare yaml contract breaking changes api version backward compatibility",
   "har-analyzer": "chrome devtools network waterfall slow request page performance latency har",
   "har-comparison": "performance regression compare network captures before after",
   "llm-cost-calculator": "ai inference pricing tokens spend budget",

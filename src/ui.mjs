@@ -48,9 +48,10 @@ if(form){
   output.append(box);
  }
  if(tool.id==='cron-explainer'){const meaning=node('p',result.meaning);meaning.className='result-meaning';output.prepend(meaning)}
- const facts=node('div');facts.className='facts';const noticeKeys=new Set([...notices.map(n=>n.key),...(tool.id==='cron-explainer'?['meaning']:[])]);const scalars=Object.entries(result).filter(([k,v])=>!noticeKeys.has(k)&&(v===null||typeof v!=='object'));
+ const facts=node('div');facts.className='facts';const noticeKeys=new Set([...notices.map(n=>n.key),...(tool.id==='cron-explainer'?['meaning']:tool.id==='api-compatibility'?['coverage']:[])]);const scalars=Object.entries(result).filter(([k,v])=>!noticeKeys.has(k)&&(v===null||typeof v!=='object'));
  for(const [k,v] of scalars.slice(0,30)){const item=node('div');item.append(node('span',previewText(k,100).replace(/([a-z])([A-Z])/g,'$1 $2')),node('strong',previewText(v,300)));facts.append(item)}
  if(facts.childNodes.length)output.append(facts);
+ if(tool.id==='api-compatibility'&&typeof result.coverage==='string'){const coverage=node('p',result.coverage);coverage.className='muted';output.append(coverage)}
  if(scalars.length>30)output.append(node('p','Additional fields are in the full JSON export.'));
  const sections=tableSections(result);
  for(const {key,rows,columns} of sections.slice(0,8)){
