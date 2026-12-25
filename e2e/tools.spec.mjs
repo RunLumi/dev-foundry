@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {catalog} from '../src/registry.mjs';
 import {readFile} from 'node:fs/promises';
 test('home search and all tool links',async({page})=>{await page.goto('/dev-tools/');await expect(page.locator('.card')).toHaveCount(catalog.length);await page.locator('#search').fill('Kafka');await expect(page.locator('.card:visible')).toHaveCount(1);await page.locator('.card:visible').click();await expect(page.getByRole('heading',{level:1})).toHaveText('Kafka Partition Calculator')});
-for(const tool of catalog)test('example '+tool.id,async({page})=>{await page.goto('/dev-tools/'+tool.id+'/');await expect(page.getByRole('heading',{level:1})).toHaveText(tool.title);await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete',{timeout:20000});await expect(page.locator('#copy')).toBeEnabled()});
+for(const tool of catalog)test('example '+tool.id,async({page})=>{await page.goto('/dev-tools/'+tool.id+'/');await expect(page.getByRole('heading',{level:1})).toHaveText(tool.title);await page.getByRole('button',{name:tool.runLabel||'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete',{timeout:20000});await expect(page.locator('#copy')).toBeEnabled()});
 test('malformed input handled without crash',async({page})=>{await page.goto('/dev-tools/json-diff/');await page.locator('#field-before').fill('{');await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Error:')});
 test('mobile viewport',async({page})=>{await page.setViewportSize({width:390,height:844});await page.goto('/dev-tools/');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()});
 
@@ -147,3 +147,21 @@ test('model picker fits a small phone and works from the keyboard',async({page})
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
  await expect(page.locator('#tool-form')).not.toContainText('Listed model id');
 });
+for(const width of [320,1280])test('Compose page finds, points to and clears mistakes at '+width+' px',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:844});await page.goto('/dev-tools/docker-compose-visualizer/');
+ await page.getByRole('button',{name:'Check the file'}).click();
+ const output=page.locator('#output'),list=page.locator('.compose-findings>li');
+ await expect(output).toContainText('3 errors. Docker Compose would refuse this file.');await expect(list).toHaveCount(5);
+ await expect(page.getByText('3 errors.')).toBeInViewport();
+ await expect(output).toContainText('DB_PASSWORD (line 11)');await expect(output.locator('ol').last().locator('li')).toHaveText(['db','api','web']);
+ await list.nth(2).getByRole('button',{name:'Go to line 20'}).click();
+ const editor=page.getByRole('textbox',{name:'Compose file (YAML or JSON)'});await expect(editor).toBeFocused();await expect(editor).toBeInViewport();
+ expect(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd))).toBe('      - dbdata:/var/lib/postgresql');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+ await editor.fill('services:\n  web:\n    image: <img src=x onerror=alert(1)>\n    networks: ["<b>x</b>"]\n');await page.keyboard.press('ControlOrMeta+Enter');
+ await expect(list).toHaveCount(1);await expect(list).toContainText('<b>x</b>');await expect(output.locator('img,b')).toHaveCount(0);
+ await editor.fill('services:\n  web:\n    image: nginx\n');await page.keyboard.press('ControlOrMeta+Enter');
+ await expect(output).toContainText('No errors found.');await expect(list).toHaveCount(0);expect(errors).toEqual([]);
+});
+test('Compose messages are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/docker-compose-visualizer/');await expect(page.locator('.compose-table tbody tr')).toHaveCount(13);await expect(page.getByText('services.web.ports must be a array')).toBeVisible();await ctx.close()});

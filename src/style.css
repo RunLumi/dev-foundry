@@ -64,3 +64,6 @@ footer{border-top:1px solid var(--line);border-bottom:0}.foot{padding-top:32px;p
 .llm-table td,.llm-table th{padding:6px 10px;font-size:14px;max-width:none;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
 .llm-table th{background:transparent}.llm-model{margin:0}
 @media(max-width:700px){.llm-model>summary{grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 8px}.llm-room:empty{display:none}}
+.compose-findings{list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--line)}.compose-findings>li{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.compose-findings p{margin:4px 0 0}
+.compose-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.compose-head button{font-size:14px;padding:8px 12px}.compose-head code{font-size:13px;color:var(--muted);min-width:0}.compose-label{font-weight:650}.compose-label.error{color:var(--color-risk-red)}
+.compose-findings .compose-problem{font-size:17px;font-weight:600;color:var(--heading);margin-top:6px}[data-tool="docker-compose-visualizer"] textarea{min-height:380px;white-space:pre;overflow-x:auto}
