@@ -1,3 +1,12 @@
+# Progress — visits are counted again, and shared links show a picture (2026-12-25)
+
+- Fault: the Content Security Policy of `/dev-tools/` allowed two Google Analytics hosts. Google also sends visits to `analytics.google.com`, chosen per visitor. Seen on the live SQLite page on 2026-12-25 from Vietnam: the `page_view` was refused there, and again at the fallback `www.google.com/g/collect`, so that visit was never counted. **Numbers for `/dev-tools/` before this release are too low by an unknown share**; do not compare them with later ones.
+- Fix: `scripts/headers.mjs` holds the one policy that the build deploys and the local server sends (they were two copies). It allows `*.google-analytics.com`, `analytics.google.com` and `*.analytics.google.com`. Google's advertising hosts stay blocked, and what is sent is unchanged: page address without query or fragment, no tool input.
+- `e2e/visits.spec.mjs` opens the built page under its real address with the deployed header and a stand-in for Google's script. It failed before the fix.
+- Every page people can find has a preview picture for chat apps and social sites (`/dev-tools/og/<page>.png`, 1200 x 630). `scripts/preview.mjs` draws it during the build from the page's title and description, so there is nothing to refresh by hand. Text that does not fit, or a character the font lacks, stops the build. The pictures are not in the offline pack.
+- New build-only packages: `fontkit` 2.0.4 (text as outlines) and `sharp` 0.35.5 (already installed through Wrangler). Visitors download neither.
+- Next: read Google Analytics users for `/dev-tools/` from this release on (owner access needed).
+
 # Progress — the CIDR page finds overlaps and free space (2026-12-25)
 
 - `/dev-tools/cidr-calculator/` is now titled "Subnet Calculator: CIDR Overlap & Free Space". Besides one network, a visitor can paste the ranges already in use and see which overlap (with both lines), what is still free, and where new subnets fit, given as a size or a number of hosts, by the usual rule or the rules of AWS, Azure, Google Cloud or Oracle Cloud. It also takes IPv6, masks and "first - last" ranges. The address is unchanged.
