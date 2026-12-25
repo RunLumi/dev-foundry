@@ -184,6 +184,22 @@ export const scenarios = [
       "query": "SELECT users.name, SUM(orders.total) AS total FROM users JOIN orders ON users.id=orders.user_id GROUP BY users.name;"
     },
     "expected": {}
+  },
+  {
+    "tool": "cidr-calculator",
+    "id": "vpc-free-space",
+    "title": "Find an overlap and room for two subnets in a VPC",
+    "description": "Five ranges are in use in 10.0.0.0/20. One lies inside another. An API with 400 hosts and a /26 for jobs still have to fit, by the rules of AWS.",
+    "values": {
+      "cidr": "10.0.0.0/20",
+      "provider": "aws",
+      "used": "10.0.0.0/24 web-a\n10.0.1.0/24 web-b\n10.0.4.0/22 kubernetes\n10.0.6.0/24 database\n10.0.8.0/26 cache",
+      "needed": "api 400 hosts\njobs /26"
+    },
+    "expected": {
+      "overlapCount": 1,
+      "freeAddresses": 1920
+    }
   }
 ];
 export const findScenario=(tool,id)=>scenarios.find(s=>s.tool===tool&&s.id===id);

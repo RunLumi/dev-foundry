@@ -2,6 +2,7 @@ import {checkCompose} from './compose.mjs';
 import {composeExample} from './compose-example.mjs';
 import {composeVersion} from './compose-schema.mjs';
 import {explainCron} from './cron.mjs';
+import {subnetReport} from './cidr.mjs';
 function num(v,min=0,max=1e12){const n=Number(v);if(v===""||v===null||!Number.isFinite(n)||n<min||n>max)throw Error("Expected a number from "+min+" to "+max);return n}
 
 function integer(v,min=0,max=100000){const n=num(v,min,max);if(!Number.isInteger(n))throw Error("Expected an integer");return n}
@@ -19,10 +20,6 @@ function own(o,k){return Object.prototype.hasOwnProperty.call(o,k)}
 function diff(a,b,path="",out=[],depth=0){if(depth>40||out.length>2000)throw Error("Diff too complex");if(Object.is(a,b))return out;if(a&&b&&typeof a==="object"&&typeof b==="object"&&Array.isArray(a)===Array.isArray(b)){for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const p=path+"/"+k.replaceAll("~","~0").replaceAll("/","~1");if(!own(b,k))out.push({path:p,change:"removed",before:a[k]});else if(!own(a,k))out.push({path:p,change:"added",after:b[k]});else diff(a[k],b[k],p,out,depth+1)}}else out.push({path:path||"/",change:"changed",before:a,after:b});return out}
 
 function hash(s){let h=2166136261;for(const c of String(s)){h=Math.imul(h^c.charCodeAt(0),16777619)}return h>>>0}
-
-function ips(s){const a=String(s).split(".");if(a.length!==4||a.some(x=>!/^\d{1,3}$/.test(x)||Number(x)>255))throw Error("Expected IPv4 address");return a.reduce((v,x)=>v*256+Number(x),0)}
-
-function ipstr(n){return [24,16,8,0].map(k=>(Math.floor(n/2**k)%256)).join(".")}
 
 function queueSim({arrival,service,steps,initial=0}){let q=num(initial),rows=[],peak=q,dropped=0;const a=num(arrival),s=num(service),t=integer(steps,1,1000);for(let i=1;i<=t;i++){let before=q+a,done=Math.min(before,s);q=before-done;peak=Math.max(q,peak);rows.push({step:i,arrivals:a,completed:round(done),backlog:round(q)})}return {finalBacklog:round(q),peakBacklog:round(peak),stable:a<=s,timeline:rows}}
 
@@ -234,18 +231,46 @@ export const catalog = [
   },
   {
     "id": "cidr-calculator",
-    "title": "IPv4 CIDR Calculator",
+    "title": "Subnet Calculator: CIDR Overlap & Free Space",
     "category": "Calculate",
-    "description": "Calculate subnet mask, network, broadcast and address capacity.",
+    "description": "Calculate any IPv4 or IPv6 subnet, paste the ranges you already use to see which overlap, and find where a new subnet still fits. Nothing is uploaded.",
+    "runLabel": "Calculate",
     "fields": [
       {
         "key": "cidr",
-        "label": "IPv4 CIDR",
+        "label": "Network (CIDR, address with mask, or range)",
         "value": "192.168.10.23/24",
         "kind": "text"
+      },
+      {
+        "key": "provider",
+        "label": "Rules for subnets",
+        "value": "standard",
+        "kind": "select",
+        "optional": true,
+        "options": ["standard", "aws", "azure", "gcp", "oracle"],
+        "optionLabels": ["Any network", "AWS", "Azure", "Google Cloud", "Oracle Cloud"]
+      },
+      {
+        "key": "used",
+        "label": "Ranges already in use (optional)",
+        "value": "",
+        "kind": "textarea",
+        "optional": true,
+        "agentDefault": false,
+        "placeholder": "10.0.0.0/24 web\n10.0.4.0/22 kubernetes\nOr paste Terraform, JSON or a route table"
+      },
+      {
+        "key": "needed",
+        "label": "New subnets to fit in (optional)",
+        "value": "",
+        "kind": "textarea",
+        "optional": true,
+        "agentDefault": false,
+        "placeholder": "/26 jobs\napi 400 hosts\n/24 x3 private"
       }
     ],
-    "notes": "IPv4 only; /31 and /32 are treated as point-to-point/host routes.",
+    "notes": "IPv4 and IPv6, up to 2,000 ranges and 500 new subnets. Usable hosts treat the network as one subnet: two addresses are reserved, none in a /31 or /32, and more under the rules of a cloud provider. Provider rules cover the size of one IPv4 subnet, not quotas or services that need more room. The page knows only the ranges you paste, not what is really in use. New subnets go largest first into the smallest free block that holds them.",
     "status": "working-mvp"
   },
   {
@@ -1108,7 +1133,7 @@ export const engines = {
 "regex-playground": v=>{const flags=String(v.flags);const re=new RegExp(v.pattern,flags.includes("g")?flags:flags+"g");const input=String(v.input);if(input.length>200000)throw Error("Input too long");const matches=[];for(const m of input.matchAll(re)){matches.push({index:m.index,match:m[0],groups:m.slice(1),named:m.groups||null});if(matches.length>=500)break}return {matches,limit:500}},
 "jwt-decoder": v=>{const p=String(v.token).split(".");if(p.length!==3)throw Error("Expected three JWT segments");function dec(s){const x=s.replaceAll("-","+").replaceAll("_","/");return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x),c=>c.charCodeAt(0))))}return {header:dec(p[0]),claims:dec(p[1]),signatureVerified:false,warning:"Decoded claims are untrusted."}},
 "jwt-verifier": async v=>{const p=String(v.token).split(".");if(p.length!==3)throw Error("Expected three JWT segments");const dec=s=>Uint8Array.from(atob(s.replaceAll("-","+").replaceAll("_","/")),c=>c.charCodeAt(0));const header=JSON.parse(new TextDecoder().decode(dec(p[0])));if(header.alg!=="HS256")throw Error("Only HS256 is supported");if(!v.secret)throw Error("Secret required");const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(v.secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]);const valid=await crypto.subtle.verify("HMAC",key,dec(p[2]),new TextEncoder().encode(p[0]+"."+p[1]));return {signatureValid:valid,claimsValidated:false,algorithm:"HS256",warning:"Does not validate expiration, issuer, audience, or authorization."}},
-"cidr-calculator": v=>{const parts=v.cidr.split("/");if(parts.length!==2||!/^\d+$/.test(parts[1]))throw Error("Expected address/prefix");const i=ips(parts[0]),p=integer(parts[1],0,32),size=2**(32-p),network=Math.floor(i/size)*size;return {network:ipstr(network),broadcast:ipstr(network+size-1),mask:ipstr(2**32-size),addresses:size,usableHosts:p>=31?size:size-2,firstUsable:ipstr(network+(p>=31?0:1)),lastUsable:ipstr(network+size-(p>=31?1:2))}},
+"cidr-calculator": subnetReport,
 "slo-error-budget": v=>{const s=num(v.slo,0,100),days=num(v.days,0.001,3660),r=integer(v.requests,1,1e12),failed=integer(v.failed,0,r),budget=r*(1-s/100);return {allowedDowntimeMinutes:round(days*1440*(1-s/100)),allowedFailedRequests:Math.floor(budget+1e-9),observedAvailabilityPercent:round(100*(1-failed/r),6),remainingRequestBudget:round(budget-failed),burnMultiple:budget===0?null:round(failed/budget)}},
 "llm-cost-calculator": v=>{const c=(num(v.input)*num(v.inputPrice)+num(v.cached)*num(v.cachedPrice)+num(v.output)*num(v.outputPrice))/1e6;return {usdPerRequest:round(c,8),usdPerMonth:round(c*num(v.requests),2),usdPerYear:round(c*num(v.requests)*12,2)}},
 "local-llm-hardware": v=>{const w=num(v.params,.001)*1e9*num(v.bits,1,32)/8/2**30;const kv=2*num(v.layers,1,1024)*num(v.kvHeads,1,1024)*num(v.headDim,1,4096)*num(v.context,1,1e7)*num(v.batch,1,1024)*num(v.kvBits,1,32)/8/2**30;const total=(w+kv)*(1+num(v.overhead,0,500)/100);return {weightsGiB:round(w,2),kvCacheGiB:round(kv,2),estimatedTotalGiB:round(total,2),fitsEstimate:total<=num(v.available),headroomGiB:round(num(v.available)-total,2)}},
