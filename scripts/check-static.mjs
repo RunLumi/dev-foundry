@@ -12,7 +12,10 @@ for(const t of catalog){assert.match(t.id,/^[a-z0-9-]+$/);assert.ok(!urls.has(t.
 for(const p of ['assets/ui.mjs','assets/worker.mjs','assets/har-worker.mjs','assets/sqlite-worker.mjs','assets/style.css','assets/sql-wasm-browser.wasm','catalog.json','404.html','_headers'])assert.ok((await stat(new URL(p,dir))).size>0,p);
 const ui=await read('assets/ui.mjs');assert.ok(Buffer.byteLength(ui)<180000,'Main UI must stay lightweight');
 const analytics=await read('assets/landing-analytics.js');assert.ok(analytics.includes('G-V8Y0WNBFML'));assert.ok(analytics.includes('location.pathname')&&!analytics.includes('location.search'),'Analytics page URLs omit query values');
-const headers=await read('_headers');assert.ok(headers.includes('https://www.googletagmanager.com')&&headers.includes('https://www.google-analytics.com'),'CSP allows Google Analytics on site routes');
+const headers=await read('_headers'),allowed=name=>headers.match(new RegExp('Content-Security-Policy: .*?'+name+' ([^;]+)'))?.[1].split(' ')||[];
+assert.ok(allowed('script-src').includes('https://www.googletagmanager.com'),'CSP allows the Google Analytics script on site routes');
+for(const name of ['connect-src','img-src'])for(const host of ['https://*.google-analytics.com','https://analytics.google.com','https://*.analytics.google.com'])assert.ok(allowed(name).includes(host),name+' lets visits reach '+host);
+assert.ok(!/doubleclick|google\.com\/ads|\*\.google\.com|www\.google\.com/.test(headers),'CSP keeps advertising hosts out');
 for(const p of ['index.html','about/index.html','scenarios/index.html','workflows/index.html','404.html',...catalog.map(t=>t.id+'/index.html')]){const html=await read(p);assert.ok(html.includes('landing-analytics.js'),p+' loads site analytics');assert.ok(html.includes('analytics-disclosure'),p+' has the site analytics disclosure');}
 console.log('Static release checks passed for '+catalog.length+' tool pages');
 
@@ -29,3 +32,14 @@ console.log('Validated '+workflows.length+' task-oriented workflows');
 
 const sections=['/skills/','/mac-apps/','/windows/','/apps/','/games/','/webgames'];
 for(const p of ['index.html','about/index.html','scenarios/index.html','workflows/index.html','404.html',...catalog.map(t=>t.id+'/index.html')]){const nav=(await read(p)).match(/<nav class="sections"[\s\S]*?<\/nav>/)?.[0]||'';assert.deepEqual([...nav.matchAll(/href="([^"]*)"/g)].map(m=>m[1]),sections,p+' links the other RunLumi sections');}
+
+// Shared links: every page people can find has its own picture, with the size the tags promise.
+const pictures=new Set();
+for(const p of ['index.html','about/index.html','scenarios/index.html','workflows/index.html',...catalog.map(t=>t.id+'/index.html')]){
+ const html=await read(p),picture=html.match(/<meta property="og:image" content="https:\/\/runlumi\.app\/dev-tools\/(og\/[a-z0-9-]+\.png)">/)?.[1];
+ assert.ok(picture,p+' has a preview picture');assert.ok(!pictures.has(picture),picture+' is used once');pictures.add(picture);
+ assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'),p+' shows it large');
+ const png=await readFile(new URL(picture,dir));assert.equal(png.toString('latin1',1,4),'PNG',picture);assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630],picture);assert.ok(png.length<200_000,picture+' is small enough for chat apps');
+}
+assert.ok(!(await read('sw.js')).includes('/og/'),'Preview pictures stay out of the offline pack');
+console.log('Validated '+pictures.size+' preview pictures');

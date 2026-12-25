@@ -22,6 +22,8 @@ Track numerator, denominator, date range, source, uncertainty and missingness. N
 
 Core product remains local-only. No user artifacts, input values, prompts, raw searches, filenames, tokens, IP-derived fingerprints, URLs with private data, headers, result data or identity tracking are sent by the tools. The website loads Google Analytics `G-V8Y0WNBFML` on every public `/dev-tools/` page to count visits. Page locations and referrers omit query and fragment values; the site analytics code does not send tool inputs or outputs as custom events. Google may use cookies and process device and usage data. Use aggregate Search Console data and manual user research initially. Any future product events must be approved and reviewed separately: allowlisted tool slug, coarse event type (start, local success/error), version, coarse time bucket only; no arbitrary payload. Never sacrifice the local-first promise for a dashboard.
 
+Visit counts from before 2026-12-25 are too low: the page's own security policy refused one of Google's analytics hosts (see PROGRESS). Compare only periods after that release.
+
 ## Founder-led distribution
 
 1. Learn: 20 targeted developers; 10 feedback invitations; observe five genuine tasks. Ask which existing tool they used and why they would switch.
