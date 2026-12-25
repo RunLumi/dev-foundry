@@ -3,11 +3,12 @@
 import * as fontkit from 'fontkit';
 import sharp from 'sharp';
 import {readFile} from 'node:fs/promises';
-const font=fontkit.openSync(new URL('../src/fonts/geist-latin.woff2',import.meta.url).pathname);
+import {fileURLToPath} from 'node:url';
+const font=fontkit.openSync(fileURLToPath(new URL('../src/fonts/geist-latin.woff2',import.meta.url)));
 const logo=(await readFile(new URL('../src/lumi-logo.svg',import.meta.url),'utf8')).replace(/<\/?svg[^>]*>/g,'');
 // fontkit cannot vary the weight of a woff2 font, so the outline is drawn thicker: `stroke` and `space` in font units.
 const regular={stroke:0,space:0},bold={stroke:44,space:16};
-const LEFT=72,WIDTH=1056,colors={paper:'#f4f0e8',navy:'#102a43',blue:'#006093',slate:'#5e6677',line:'#c8d0de'};
+const LEFT=72,WIDTH=1056,colors={paper:'#f4f0e8',navy:'#102a43',blue:'#006093',slate:'#5e6677'};
 
 function run(text){
  for(const char of text)if(!font.hasGlyphForCodePoint(char.codePointAt(0)))throw Error('The preview font cannot draw "'+char+'" in: '+text);
