@@ -39,9 +39,9 @@ export {analyzeHar,compareHar};
 export const networkCatalog=[
   {
     "id": "har-analyzer",
-    "title": "HAR Network & Performance Analyzer",
+    "title": "HAR File Viewer & Analyzer",
     "category": "Inspect",
-    "description": "Analyze browser network captures locally: HTTP errors, slow requests, timing phases, response sizes, concurrency and origin-level bottlenecks.",
+    "description": "Open a HAR file online without uploading it. See every request, error and slow response, then save a copy without cookies and tokens.",
     "fields": [
       {
         "key": "har",
@@ -50,7 +50,7 @@ export const networkCatalog=[
         "value": "{\n  \"log\": {\n    \"version\": \"1.2\",\n    \"entries\": [\n      {\n        \"startedDateTime\": \"2026-01-01T00:00:00.000Z\",\n        \"time\": 120,\n        \"request\": {\n          \"method\": \"GET\",\n          \"url\": \"https://example.com/api?secret=PRIVATE\",\n          \"headers\": [\n            {\n              \"name\": \"Authorization\",\n              \"value\": \"PRIVATE\"\n            }\n          ]\n        },\n        \"response\": {\n          \"status\": 200,\n          \"headersSize\": 100,\n          \"bodySize\": 200,\n          \"content\": {\n            \"text\": \"PRIVATE\"\n          }\n        },\n        \"timings\": {\n          \"wait\": 120,\n          \"ssl\": -1\n        }\n      },\n      {\n        \"startedDateTime\": \"2026-01-01T00:00:00.080Z\",\n        \"time\": 480,\n        \"request\": {\n          \"method\": \"GET\",\n          \"url\": \"https://api.example.com/search\",\n          \"headers\": [\n            {\n              \"name\": \"Authorization\",\n              \"value\": \"PRIVATE\"\n            }\n          ]\n        },\n        \"response\": {\n          \"status\": 503,\n          \"headersSize\": 100,\n          \"bodySize\": 200,\n          \"content\": {\n            \"text\": \"PRIVATE\"\n          }\n        },\n        \"timings\": {\n          \"wait\": 480,\n          \"ssl\": -1\n        }\n      },\n      {\n        \"startedDateTime\": \"2026-01-01T00:00:00.600Z\",\n        \"time\": 75,\n        \"request\": {\n          \"method\": \"GET\",\n          \"url\": \"https://example.com/api?secret=PRIVATE\",\n          \"headers\": [\n            {\n              \"name\": \"Authorization\",\n              \"value\": \"PRIVATE\"\n            }\n          ]\n        },\n        \"response\": {\n          \"status\": 304,\n          \"headersSize\": 100,\n          \"bodySize\": 200,\n          \"content\": {\n            \"text\": \"PRIVATE\"\n          }\n        },\n        \"timings\": {\n          \"wait\": 75,\n          \"ssl\": -1\n        }\n      }\n    ]\n  }\n}"
       }
     ],
-    "notes": "Common HAR 1.2 fields. Missing measurements stay unknown. Capture span is not page-load time. Reports exclude URL paths, query strings, headers, bodies and cookies, but include potentially sensitive hostnames. Review before exporting. Up to 1 MB and 5,000 entries.",
+    "notes": "The viewer opens files up to 100 MB and 50,000 requests; the JSON report takes up to 1 MB and 5,000. Common HAR 1.2 fields. Missing measurements stay unknown. Capture span is not page-load time. Reports exclude URL paths, query strings, headers, bodies and cookies, but include potentially sensitive hostnames. Review before exporting.",
     "status": "working-mvp"
   },
   {

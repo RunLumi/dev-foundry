@@ -4,7 +4,7 @@ const aliases={
   "json-pointer": "rfc 6901 path nested payload",
   "json-visualizer": "pretty print format tree inspect payload json formatter",
   "api-compatibility": "swagger openapi diff compare yaml contract breaking changes api version backward compatibility",
-  "har-analyzer": "chrome devtools network waterfall slow request page performance latency har",
+  "har-analyzer": "chrome devtools network waterfall slow request page performance latency har file viewer reader open sanitizer cleaner remove cookies",
   "har-comparison": "performance regression compare network captures before after",
   "llm-cost-calculator": "ai inference pricing tokens spend budget",
   "local-llm-hardware": "vram ram gpu memory fit quantization llama",
