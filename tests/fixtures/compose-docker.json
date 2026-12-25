@@ -1,0 +1,983 @@
+{
+ "tool": "Docker Compose v5.8.1",
+ "command": "docker compose config -q --no-env-resolution",
+ "date": "2026-12-25",
+ "answers": {
+  "minimal": {
+   "ok": true,
+   "message": ""
+  },
+  "versionKey": {
+   "ok": true,
+   "message": "level=warning msg=\"compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion\""
+  },
+  "shortPorts": {
+   "ok": true,
+   "message": ""
+  },
+  "longPort": {
+   "ok": true,
+   "message": "level=warning msg=\"service \\\"web\\\": ports[80/tcp].mode: ports[].mode: host is only honored by the Swarm routing mesh\""
+  },
+  "bindMount": {
+   "ok": true,
+   "message": ""
+  },
+  "namedVolume": {
+   "ok": true,
+   "message": ""
+  },
+  "networksOk": {
+   "ok": true,
+   "message": ""
+  },
+  "defaultNetwork": {
+   "ok": true,
+   "message": ""
+  },
+  "buildOnly": {
+   "ok": true,
+   "message": ""
+  },
+  "environmentMap": {
+   "ok": true,
+   "message": ""
+  },
+  "environmentList": {
+   "ok": true,
+   "message": ""
+  },
+  "dependsHealthy": {
+   "ok": true,
+   "message": ""
+  },
+  "anchors": {
+   "ok": true,
+   "message": ""
+  },
+  "mergeList": {
+   "ok": true,
+   "message": ""
+  },
+  "extension": {
+   "ok": true,
+   "message": ""
+  },
+  "defaultVariable": {
+   "ok": true,
+   "message": ""
+  },
+  "unsetVariable": {
+   "ok": true,
+   "message": "level=warning msg=\"The \\\"PASSWORD\\\" variable is not set. Defaulting to a blank string.\""
+  },
+  "unsetTag": {
+   "ok": true,
+   "message": "level=warning msg=\"The \\\"TAG\\\" variable is not set. Defaulting to a blank string.\""
+  },
+  "unsetPort": {
+   "ok": true,
+   "message": "level=warning msg=\"The \\\"PORT\\\" variable is not set. Defaulting to a blank string.\""
+  },
+  "unsetWholePort": {
+   "ok": false,
+   "message": "level=warning msg=\"The \\\"PORT\\\" variable is not set. Defaulting to a blank string.\"\nno port specified: <empty>"
+  },
+  "unsetImage": {
+   "ok": false,
+   "message": "level=warning msg=\"The \\\"IMAGE\\\" variable is not set. Defaulting to a blank string.\"\nservice \"web\" has neither an image nor a build context specified: invalid compose project"
+  },
+  "escapedDollar": {
+   "ok": true,
+   "message": ""
+  },
+  "shellDollar": {
+   "ok": true,
+   "message": ""
+  },
+  "boolVariable": {
+   "ok": true,
+   "message": ""
+  },
+  "badBoolVariable": {
+   "ok": false,
+   "message": "error while interpolating services.web.privileged: failed to cast to expected type: invalid boolean: maybe"
+  },
+  "variableReplicas": {
+   "ok": true,
+   "message": ""
+  },
+  "badVariableReplicas": {
+   "ok": false,
+   "message": "error while interpolating services.web.deploy.replicas: failed to cast to expected type: strconv.Atoi: parsing \"two\": invalid syntax"
+  },
+  "nestedDefault": {
+   "ok": true,
+   "message": ""
+  },
+  "alternative": {
+   "ok": true,
+   "message": ""
+  },
+  "profileUnused": {
+   "ok": true,
+   "message": ""
+  },
+  "profileOnly": {
+   "ok": true,
+   "message": ""
+  },
+  "profileBroken": {
+   "ok": true,
+   "message": ""
+  },
+  "dependsOptional": {
+   "ok": true,
+   "message": ""
+  },
+  "dependsOptionalMissing": {
+   "ok": false,
+   "message": "service \"web\" depends on undefined service \"gone\": invalid compose project"
+  },
+  "extendsLocal": {
+   "ok": true,
+   "message": ""
+  },
+  "extendsString": {
+   "ok": true,
+   "message": ""
+  },
+  "secretsFile": {
+   "ok": true,
+   "message": ""
+  },
+  "secretEnvironment": {
+   "ok": true,
+   "message": ""
+  },
+  "configContent": {
+   "ok": true,
+   "message": ""
+  },
+  "externalNetwork": {
+   "ok": true,
+   "message": ""
+  },
+  "externalNamed": {
+   "ok": true,
+   "message": ""
+  },
+  "externalOldName": {
+   "ok": true,
+   "message": "level=warning msg=\"networks.proxy: external.name is deprecated. Please set name and external: true\""
+  },
+  "networkAliases": {
+   "ok": true,
+   "message": ""
+  },
+  "resources": {
+   "ok": true,
+   "message": ""
+  },
+  "gpus": {
+   "ok": true,
+   "message": ""
+  },
+  "gpuDevices": {
+   "ok": true,
+   "message": ""
+  },
+  "loggingOptions": {
+   "ok": true,
+   "message": ""
+  },
+  "healthNone": {
+   "ok": true,
+   "message": ""
+  },
+  "healthString": {
+   "ok": true,
+   "message": ""
+  },
+  "networkModeHost": {
+   "ok": true,
+   "message": ""
+  },
+  "networkModeService": {
+   "ok": true,
+   "message": ""
+  },
+  "samePortTwice": {
+   "ok": true,
+   "message": ""
+  },
+  "duplicatePortSameService": {
+   "ok": true,
+   "message": ""
+  },
+  "watch": {
+   "ok": true,
+   "message": ""
+  },
+  "emptyVolumesKey": {
+   "ok": false,
+   "message": "validating compose.yaml: volumes must be a mapping"
+  },
+  "emptyNetworksKey": {
+   "ok": false,
+   "message": "validating compose.yaml: networks must be a mapping"
+  },
+  "emptyPorts": {
+   "ok": true,
+   "message": ""
+  },
+  "nullPorts": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.ports must be a array"
+  },
+  "nullEnvironment": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.environment must be a mapping"
+  },
+  "nullDependsOn": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.depends_on must be a array"
+  },
+  "nullVolumes": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.volumes must be a array"
+  },
+  "nullCommand": {
+   "ok": true,
+   "message": ""
+  },
+  "nullNetworks": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.networks must be a array"
+  },
+  "nullImage": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.image must be a string"
+  },
+  "jsonInput": {
+   "ok": true,
+   "message": ""
+  },
+  "unquotedNumberUser": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.user must be a string"
+  },
+  "unquotedNoRestart": {
+   "ok": true,
+   "message": ""
+  },
+  "yesValue": {
+   "ok": true,
+   "message": "level=warning msg=\"\\\"yes\\\" for boolean is not supported by YAML 1.2, please use `true`\""
+  },
+  "numberLabel": {
+   "ok": true,
+   "message": ""
+  },
+  "labelsList": {
+   "ok": true,
+   "message": ""
+  },
+  "commentsOnlyKey": {
+   "ok": true,
+   "message": ""
+  },
+  "twoDocuments": {
+   "ok": true,
+   "message": ""
+  },
+  "resetTag": {
+   "ok": true,
+   "message": ""
+  },
+  "overrideTag": {
+   "ok": true,
+   "message": ""
+  },
+  "platforms": {
+   "ok": true,
+   "message": ""
+  },
+  "sizeStrings": {
+   "ok": true,
+   "message": ""
+  },
+  "dateValue": {
+   "ok": true,
+   "message": ""
+  },
+  "octal": {
+   "ok": true,
+   "message": ""
+  },
+  "model": {
+   "ok": true,
+   "message": ""
+  },
+  "includeFile": {
+   "ok": true,
+   "message": ""
+  },
+  "empty": {
+   "ok": false,
+   "message": "empty compose file"
+  },
+  "onlyComment": {
+   "ok": false,
+   "message": "empty compose file"
+  },
+  "listTop": {
+   "ok": false,
+   "message": "yaml: construct errors: line 1: cannot construct !!seq into cli.named"
+  },
+  "textTop": {
+   "ok": false,
+   "message": "yaml: construct errors: line 1: cannot construct !!str `hello` into cli.named"
+  },
+  "noServices": {
+   "ok": true,
+   "message": ""
+  },
+  "servicesNull": {
+   "ok": false,
+   "message": "services must be a mapping"
+  },
+  "servicesEmpty": {
+   "ok": true,
+   "message": ""
+  },
+  "servicesList": {
+   "ok": false,
+   "message": "services must be a mapping"
+  },
+  "servicesText": {
+   "ok": false,
+   "message": "services must be a mapping"
+  },
+  "serviceNull": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web must be a mapping"
+  },
+  "serviceText": {
+   "ok": false,
+   "message": "services.web must be a mapping"
+  },
+  "noImage": {
+   "ok": false,
+   "message": "service \"web\" has neither an image nor a build context specified: invalid compose project"
+  },
+  "unknownKey": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.port false schema"
+  },
+  "typoImage": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.imgae false schema"
+  },
+  "unknownTop": {
+   "ok": false,
+   "message": "validating compose.yaml:  additional properties 'service' not allowed"
+  },
+  "serviceAtTop": {
+   "ok": false,
+   "message": "validating compose.yaml:  additional properties 'web' not allowed"
+  },
+  "serviceBesideServices": {
+   "ok": false,
+   "message": "validating compose.yaml:  additional properties 'db' not allowed"
+  },
+  "networkInsideServices": {
+   "ok": false,
+   "message": "validating compose.yaml: services.networks.front false schema"
+  },
+  "volumesInsideServices": {
+   "ok": false,
+   "message": "validating compose.yaml: services.volumes.data false schema"
+  },
+  "serviceNested": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.db false schema"
+  },
+  "portsText": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.ports must be a array"
+  },
+  "portsMap": {
+   "ok": false,
+   "message": "non-string key in services.web.ports: 80"
+  },
+  "portWord": {
+   "ok": false,
+   "message": "invalid hostPort: http"
+  },
+  "portTooHigh": {
+   "ok": false,
+   "message": "invalid containerPort: 70000"
+  },
+  "portHostTooHigh": {
+   "ok": false,
+   "message": "invalid hostPort: 70000"
+  },
+  "portRange": {
+   "ok": false,
+   "message": "invalid ranges specified for container and host Ports: 80-81 and 8000-8002"
+  },
+  "portProtocol": {
+   "ok": false,
+   "message": "invalid proto: http"
+  },
+  "portSpace": {
+   "ok": false,
+   "message": "invalid containerPort:  80"
+  },
+  "portMapping": {
+   "ok": false,
+   "message": "non-string key in services.web.ports[0]: 80"
+  },
+  "portEmptyHost": {
+   "ok": true,
+   "message": ""
+  },
+  "portBadIp": {
+   "ok": false,
+   "message": "invalid IP address: 300.1.1.1"
+  },
+  "portLongUnknown": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.ports.0 additional properties 'host' not allowed"
+  },
+  "portLongNoTarget": {
+   "ok": false,
+   "message": "service ports services.web.ports.[0] is missing a target port"
+  },
+  "portDuplicate": {
+   "ok": true,
+   "message": ""
+  },
+  "environmentMixed": {
+   "ok": false,
+   "message": "services.web.environment.[0]: unexpected type map[string]interface {}"
+  },
+  "environmentNested": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.environment.A must be a boolean, null, number or string"
+  },
+  "environmentText": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.environment must be a mapping"
+  },
+  "undefinedNetwork": {
+   "ok": false,
+   "message": "service \"web\" refers to undefined network front: invalid compose project"
+  },
+  "undefinedVolume": {
+   "ok": false,
+   "message": "service \"web\" refers to undefined volume data: invalid compose project"
+  },
+  "undefinedDepends": {
+   "ok": false,
+   "message": "service \"web\" depends on undefined service \"db\": invalid compose project"
+  },
+  "undefinedSecret": {
+   "ok": false,
+   "message": "service \"web\" refers to undefined secret token: invalid compose project"
+  },
+  "undefinedConfig": {
+   "ok": false,
+   "message": "service \"web\" refers to undefined config c: invalid compose project"
+  },
+  "undefinedLink": {
+   "ok": false,
+   "message": "service \"web\" depends on undefined service \"db\": invalid compose project"
+  },
+  "undefinedNetworkService": {
+   "ok": false,
+   "message": "service \"web\" depends on undefined service \"vpn\": invalid compose project"
+  },
+  "undefinedVolumesFrom": {
+   "ok": false,
+   "message": "service \"web\" depends on undefined service \"db\": invalid compose project"
+  },
+  "undefinedExtends": {
+   "ok": false,
+   "message": "cannot extend service \"web\" in compose.yaml: service \"base\" not found"
+  },
+  "dependsProfile": {
+   "ok": false,
+   "message": "service \"web\" depends on undefined service \"db\": invalid compose project"
+  },
+  "dependsMissingCondition": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.depends_on.web2 missing property 'condition'"
+  },
+  "dependsBadCondition": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.depends_on.web2.condition value must be one of 'service_started', 'service_healthy', 'service_completed_successfully'"
+  },
+  "dependsText": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.depends_on must be a array"
+  },
+  "dependsDuplicate": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.depends_on items at 0 and 1 are equal"
+  },
+  "cycle": {
+   "ok": false,
+   "message": "dependency cycle detected: a -> b -> a"
+  },
+  "selfDepends": {
+   "ok": false,
+   "message": "dependency cycle detected: web -> web"
+  },
+  "networkModeAndNetworks": {
+   "ok": false,
+   "message": "service web declares mutually exclusive `network_mode` and `networks`: invalid compose project"
+  },
+  "healthBadTest": {
+   "ok": false,
+   "message": "healthcheck.test must start either by \"CMD\", \"CMD-SHELL\" or \"NONE\": invalid compose project"
+  },
+  "healthInterval": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.healthcheck.interval must be a string"
+  },
+  "healthIntervalWord": {
+   "ok": false,
+   "message": "decoding failed due to the following error(s):\n\n'services[web].healthcheck.interval' time: unknown unit \" seconds\" in duration \"5 seconds\""
+  },
+  "healthUnknown": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.healthcheck additional properties 'command' not allowed"
+  },
+  "containerNameScale": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.container_name 'w' does not match pattern '[a-zA-Z0-9][a-zA-Z0-9_.-]+'"
+  },
+  "scaleReplicas": {
+   "ok": false,
+   "message": "services.web: can't set distinct values on 'scale' and 'deploy.replicas': invalid compose project"
+  },
+  "secretEmpty": {
+   "ok": false,
+   "message": "secrets.token: one of file|environment must be set"
+  },
+  "secretNull": {
+   "ok": false,
+   "message": "validating compose.yaml: secrets.token must be a mapping"
+  },
+  "secretBoth": {
+   "ok": false,
+   "message": "secrets.token: file|environment attributes are mutually exclusive"
+  },
+  "volumeExternalDriver": {
+   "ok": false,
+   "message": "volumes.data: conflicting parameters \"external\" and \"driver\" specified"
+  },
+  "networkExternalDriver": {
+   "ok": true,
+   "message": ""
+  },
+  "sameTarget": {
+   "ok": true,
+   "message": ""
+  },
+  "sameTargetSlash": {
+   "ok": true,
+   "message": ""
+  },
+  "sameMountTwice": {
+   "ok": true,
+   "message": ""
+  },
+  "volumeColons": {
+   "ok": true,
+   "message": ""
+  },
+  "volumeEmpty": {
+   "ok": false,
+   "message": "invalid spec: :/data: empty section between colons"
+  },
+  "volumeLongNoType": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.volumes.0 must be a string"
+  },
+  "volumeLongBadType": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.volumes.0.type value must be one of 'bind', 'volume', 'tmpfs', 'cluster', 'npipe', 'image'"
+  },
+  "volumesText": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.volumes must be a array"
+  },
+  "volumesMap": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.volumes must be a array"
+  },
+  "memoryWord": {
+   "ok": false,
+   "message": "decoding failed due to the following error(s):\n\n'services[web].mem_limit' invalid size: 'lots'"
+  },
+  "memoryUnit": {
+   "ok": false,
+   "message": "decoding failed due to the following error(s):\n\n'services[web].deploy.resources.limits.memory' invalid suffix: 'megabytes'"
+  },
+  "memoryDirect": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.deploy.resources additional properties 'memory' not allowed"
+  },
+  "cpuWord": {
+   "ok": false,
+   "message": "decoding failed due to the following error(s):\n\n'services[web].deploy.resources.limits.cpus' strconv.ParseFloat: parsing \"two\": invalid syntax"
+  },
+  "restartMap": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.restart must be a string"
+  },
+  "restartWord": {
+   "ok": true,
+   "message": ""
+  },
+  "restartFalse": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.restart must be a string"
+  },
+  "pullPolicyWord": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.pull_policy 'often' does not match pattern '^(always|never|build|if_not_present|missing|refresh|daily|weekly|every_([0-9]+[wdhms])+)$'"
+  },
+  "buildUnknown": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.build additional properties 'path' not allowed"
+  },
+  "dockerfileBoth": {
+   "ok": false,
+   "message": "service \"web\" declares mutually exclusive dockerfile and dockerfile_inline: invalid compose project"
+  },
+  "dockerfileOutside": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.dockerfile false schema"
+  },
+  "platformsMissing": {
+   "ok": false,
+   "message": "service.build.platforms MUST include service.platform \"linux/arm/v7\": invalid compose project"
+  },
+  "imageList": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.image must be a string"
+  },
+  "imageNumber": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.image must be a string"
+  },
+  "commandMap": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.command must be a null"
+  },
+  "commandNumber": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.command must be a null"
+  },
+  "commandNumberList": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.command.1 must be a string"
+  },
+  "privilegedText": {
+   "ok": true,
+   "message": ""
+  },
+  "badServiceName": {
+   "ok": false,
+   "message": "validating compose.yaml: services additional properties 'my web' not allowed"
+  },
+  "numberServiceName": {
+   "ok": false,
+   "message": "non-string key in services: 1"
+  },
+  "badProjectName": {
+   "ok": true,
+   "message": ""
+  },
+  "badInterpolation": {
+   "ok": false,
+   "message": "invalid interpolation format for services.web.environment.A.\nYou may need to escape any $ with another $.\n${}"
+  },
+  "badInterpolationSpace": {
+   "ok": false,
+   "message": "invalid interpolation format for services.web.environment.A.\nYou may need to escape any $ with another $.\n${MY VAR}"
+  },
+  "badInterpolationOpen": {
+   "ok": false,
+   "message": "invalid interpolation format for services.web.environment.A.\nYou may need to escape any $ with another $.\n${VAR"
+  },
+  "badInterpolationDash": {
+   "ok": true,
+   "message": ""
+  },
+  "requiredVariable": {
+   "ok": false,
+   "message": "error while interpolating services.web.environment.A: required variable VAR is missing a value: set it"
+  },
+  "duplicateKey": {
+   "ok": false,
+   "message": "failed to parse compose.yaml: yaml: construct errors: line 1: line 4: mapping key \"image\" already defined at line 3"
+  },
+  "duplicateService": {
+   "ok": false,
+   "message": "failed to parse compose.yaml: yaml: construct errors: line 1: line 4: mapping key \"web\" already defined at line 2"
+  },
+  "tab": {
+   "ok": false,
+   "message": "yaml: line 3: found character that cannot start any token"
+  },
+  "badIndent": {
+   "ok": false,
+   "message": "yaml: line 4: did not find expected key"
+  },
+  "missingSpace": {
+   "ok": false,
+   "message": "services.web must be a mapping"
+  },
+  "missingColon": {
+   "ok": false,
+   "message": "services.web must be a mapping"
+  },
+  "openQuote": {
+   "ok": false,
+   "message": "yaml: line 5: found unexpected end of stream"
+  },
+  "unquotedStar": {
+   "ok": false,
+   "message": "yaml: line 4: did not find expected alphabetic or numeric character"
+  },
+  "unquotedAt": {
+   "ok": false,
+   "message": "yaml: line 4: found character that cannot start any token"
+  },
+  "unquotedColon": {
+   "ok": false,
+   "message": "yaml: line 4: mapping values are not allowed in this context"
+  },
+  "missingAnchor": {
+   "ok": false,
+   "message": "yaml: line 4: unknown anchor 'common' referenced"
+  },
+  "mergeText": {
+   "ok": false,
+   "message": "failed to parse compose.yaml: yaml: construct errors: line 1: go-yaml load error in constructor at L4.C9: map merge requires map or sequence of maps as the value"
+  },
+  "versionNumber": {
+   "ok": false,
+   "message": "validating compose.yaml: version must be a string"
+  },
+  "versionList": {
+   "ok": false,
+   "message": "validating compose.yaml: version must be a string"
+  },
+  "watchNoTarget": {
+   "ok": false,
+   "message": "services.web.develop.watch: target is required for non-rebuild actions: invalid compose project"
+  },
+  "watchBadAction": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.develop.watch.0.action value must be one of 'rebuild', 'sync', 'restart', 'sync+restart', 'sync+exec'"
+  },
+  "gpuBoth": {
+   "ok": false,
+   "message": "services.web.deploy.resources.reservations.devices.[]: \"count\" and \"device_ids\" attributes are exclusive"
+  },
+  "gpuNoCapabilities": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.deploy.resources.reservations.devices.0 missing property 'capabilities'"
+  },
+  "exposeRange": {
+   "ok": true,
+   "message": ""
+  },
+  "exposeWord": {
+   "ok": true,
+   "message": ""
+  },
+  "extraHostsList": {
+   "ok": true,
+   "message": ""
+  },
+  "extraHostsBad": {
+   "ok": false,
+   "message": "decoding failed due to the following error(s):\n\n'services[web].extra_hosts' invalid additional host, missing IP: nohost"
+  },
+  "ulimitWord": {
+   "ok": false,
+   "message": "error while interpolating services.web.ulimits.nofile: failed to cast to expected type: strconv.Atoi: parsing \"many\": invalid syntax"
+  },
+  "labelsNested": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.labels.a must be a boolean, null, number or string"
+  },
+  "graceNumber": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.stop_grace_period must be a string"
+  },
+  "envFileMap": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.env_file must be a string"
+  },
+  "linksText": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.links must be a array"
+  },
+  "networksText": {
+   "ok": false,
+   "message": "validating compose.yaml: services.web.networks must be a array"
+  },
+  "networkUnknown": {
+   "ok": false,
+   "message": "validating compose.yaml: networks.front additional properties 'subnet' not allowed"
+  },
+  "volumeText": {
+   "ok": false,
+   "message": "validating compose.yaml: volumes.data must be a mapping or null"
+  },
+  "volumesTopList": {
+   "ok": false,
+   "message": "validating compose.yaml: volumes must be a mapping"
+  },
+  "memSwappiness": {
+   "ok": false,
+   "message": "services.web.mem_swappiness: invalid value 200: mem_swappiness must be a percentage, an integer between 0 and 100"
+  },
+  "negativeMemory": {
+   "ok": false,
+   "message": "services.web.mem_limit: invalid value -1: must not be negative"
+  },
+  "memoryTwice": {
+   "ok": false,
+   "message": "services.web: can't set distinct values on 'mem_limit' and 'deploy.resources.limits.memory': invalid compose project"
+  },
+  "memoryTwiceSame": {
+   "ok": true,
+   "message": ""
+  },
+  "memoryOtherLimit": {
+   "ok": false,
+   "message": "services.web: can't set distinct values on 'mem_limit' and 'deploy.resources.limits.memory': invalid compose project"
+  },
+  "memoryOnlyReservation": {
+   "ok": true,
+   "message": ""
+  },
+  "reservationTwice": {
+   "ok": false,
+   "message": "services.web: can't set distinct values on 'mem_reservation' and 'deploy.resources.reservations.memory': invalid compose project"
+  },
+  "cpusTwice": {
+   "ok": false,
+   "message": "services.web: can't set distinct values on 'cpus' and 'deploy.resources.limits.cpus': invalid compose project"
+  },
+  "cpusTwiceSame": {
+   "ok": true,
+   "message": ""
+  },
+  "pidsTwice": {
+   "ok": false,
+   "message": "services.web: can't set distinct values on 'pids_limit' and 'deploy.resources.limits.pids': invalid compose project"
+  },
+  "tmpfsAndVolume": {
+   "ok": false,
+   "message": "services.web.volumes[0]: target /data already mounted as services.web.tmpfs[0]: invalid compose project"
+  },
+  "tmpfsListTwice": {
+   "ok": false,
+   "message": "services.web.tmpfs[1]: target /data already mounted as services.web.tmpfs[0]: invalid compose project"
+  },
+  "buildSecretMissing": {
+   "ok": false,
+   "message": "service \"web\" refers to undefined build secret npmrc: invalid compose project"
+  },
+  "contextServiceMissing": {
+   "ok": false,
+   "message": "service \"web\" declares unknown service \"nope\" as additional contexts base: invalid compose project"
+  },
+  "contextServiceImage": {
+   "ok": false,
+   "message": "service \"web\" declares non-buildable service \"db\" as additional contexts base: invalid compose project"
+  },
+  "negativeScale": {
+   "ok": false,
+   "message": "services.web.scale: must be greater than or equal to 0: invalid compose project"
+  },
+  "negativeReplicas": {
+   "ok": false,
+   "message": "services.web.deploy.replicas: must be greater than or equal to 0: invalid compose project"
+  },
+  "underscoreNumber": {
+   "ok": true,
+   "message": ""
+  },
+  "jobSameName": {
+   "ok": false,
+   "message": "\"web\" is declared both as a service and a job: service and job names must be unique: invalid compose project"
+  },
+  "jobDepends": {
+   "ok": false,
+   "message": "job \"j\" depends on undefined service or job \"gone\": invalid compose project"
+  },
+  "extendsProfile": {
+   "ok": true,
+   "message": ""
+  },
+  "extendsProfileNeeded": {
+   "ok": false,
+   "message": "service \"web\" depends on undefined service \"db\": invalid compose project"
+  },
+  "extendsDependsMissing": {
+   "ok": false,
+   "message": "service \"web\" depends on undefined service \"gone\": invalid compose project"
+  },
+  "extendsCycle": {
+   "ok": false,
+   "message": "dependency cycle detected: c -> c"
+  },
+  "extendsSelf": {
+   "ok": false,
+   "message": "Circular reference:\n  a in compose.yaml\n  extends a in compose.yaml"
+  },
+  "extendsCircle": {
+   "ok": false,
+   "message": "Circular reference:\n  b in compose.yaml\n  extends a in compose.yaml\n  extends b in compose.yaml"
+  },
+  "extendsLists": {
+   "ok": true,
+   "message": ""
+  },
+  "extendsModeClash": {
+   "ok": false,
+   "message": "service web declares mutually exclusive `network_mode` and `networks`: invalid compose project"
+  },
+  "extendsBothSources": {
+   "ok": true,
+   "message": ""
+  },
+  "extendsReplicas": {
+   "ok": false,
+   "message": "services.web: can't set container_name and scale as container name must be unique: invalid compose project"
+  },
+  "mergedOverride": {
+   "ok": false,
+   "message": "decoding failed due to the following error(s):\n\n'services[web].healthcheck.interval' time: unknown unit \" seconds\" in duration \"5 seconds\""
+  },
+  "nestedRequired": {
+   "ok": false,
+   "message": "error while interpolating services.web.environment.Q: required variable C is missing a value: set C"
+  },
+  "nestedUnset": {
+   "ok": true,
+   "message": "level=warning msg=\"The \\\"SECRET\\\" variable is not set. Defaulting to a blank string.\""
+  }
+ }
+}

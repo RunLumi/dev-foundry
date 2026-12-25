@@ -14,6 +14,7 @@ const aliases={
   "sql-playground": "sqlite query database execute sql",
   "database-index": "explain query plan sqlite indexing performance",
   "jwt-decoder": "token claims base64 jwt decode",
+  "docker-compose-visualizer": "docker-compose.yml compose yaml validator linter lint checker syntax check containers",
   "cidr-calculator": "subnet mask ipv4 ip network",
   "agent-trace-viewer": "spans telemetry observability llm agent execution",
   "regex-playground": "regular expression tester regex match",

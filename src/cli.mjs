@@ -16,6 +16,7 @@ async function run(){const [command,first,second]=args;const id=command==='compa
  const worker=new Worker(new URL('./cli-worker.mjs',import.meta.url),{workerData:{id,input},resourceLimits:{maxOldGenerationSizeMb:128,maxYoungGenerationSizeMb:32}});
  const result=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{worker.terminate();reject(Error('Execution timed out'))},15000);worker.once('message',v=>{clearTimeout(timer);worker.terminate();v.ok?resolve(v.result):reject(Error(v.error))});worker.once('error',e=>{clearTimeout(timer);reject(e)});worker.once('exit',code=>{clearTimeout(timer);if(code!==0)reject(Error('Worker exited with '+code))})});
  console.log(JSON.stringify(result,null,2));
+ if(id==='docker-compose-visualizer'&&!result.valid)process.exitCode=2;
  if(id==='api-compatibility'&&result.breaking>0)process.exitCode=2;
  else if(id==='api-compatibility'&&(result.review>0||result.unresolved?.length))process.exitCode=3;
 }

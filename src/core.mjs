@@ -1,3 +1,6 @@
+import {checkCompose} from './compose.mjs';
+import {composeExample} from './compose-example.mjs';
+import {composeVersion} from './compose-schema.mjs';
 import {explainCron} from './cron.mjs';
 function num(v,min=0,max=1e12){const n=Number(v);if(v===""||v===null||!Number.isFinite(n)||n<min||n>max)throw Error("Expected a number from "+min+" to "+max);return n}
 
@@ -1079,18 +1082,19 @@ export const catalog = [
   },
   {
     "id": "docker-compose-visualizer",
-    "title": "Docker Compose Dependency Explorer",
-    "category": "Inspect",
-    "description": "Inspect services and dependencies from a Compose JSON representation.",
+    "title": "Docker Compose Validator: Check Your YAML",
+    "category": "Verify",
+    "description": "Paste a docker-compose.yml and see its errors with line numbers and how to fix them. Runs in your browser, nothing is uploaded.",
+    "runLabel": "Check the file",
     "fields": [
       {
         "key": "compose",
-        "label": "Compose JSON",
-        "value": "{\n  \"services\": {\n    \"web\": {\n      \"depends_on\": [\n        \"api\"\n      ]\n    },\n    \"api\": {\n      \"depends_on\": {\n        \"db\": {\n          \"condition\": \"service_healthy\"\n        }\n      }\n    },\n    \"db\": {\n      \"image\": \"postgres:16\"\n    }\n  }\n}",
-        "kind": "json"
+        "label": "Compose file (YAML or JSON)",
+        "value": composeExample,
+        "kind": "textarea"
       }
     ],
-    "notes": "JSON representation only; YAML support and graph rendering are planned. Does not validate runtime readiness.",
+    "notes": "Applies the schema and the consistency rules of Docker Compose "+composeVersion+" to one file of up to 1 MB. Does not read .env files, included files, services extended from other files, or Dockerfiles, and does not contact a registry. Text with a variable that has no default is not checked. Only the first of several YAML documents is checked. A YAML syntax error hides later errors until it is fixed. A clean result does not mean that the containers start.",
     "status": "working-mvp"
   }
 ];
@@ -1130,6 +1134,6 @@ export const engines = {
 "unicode-inspector": v=>{const s=String(v.text),chars=[...s];if(chars.length>20000)throw Error("Text too long");return {codePoints:chars.length,utf16Units:s.length,utf8Bytes:new TextEncoder().encode(s).length,nfc:s.normalize("NFC"),nfd:s.normalize("NFD"),characters:chars.map(c=>({character:c,codePoint:"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0"),utf8:[...new TextEncoder().encode(c)].map(x=>x.toString(16).padStart(2,"0")).join(" ")}))}},
 "text-diff": v=>{const a=String(v.before).split("\n"),b=String(v.after).split("\n");if(a.length*b.length>1000000||a.length+b.length>20000)throw Error("Line diff input too large");const t=Array.from({length:a.length+1},()=>new Uint32Array(b.length+1));for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)t[i][j]=a[i]===b[j]?1+t[i+1][j+1]:Math.max(t[i+1][j],t[i][j+1]);const rows=[];let i=0,j=0;while(i<a.length||j<b.length){if(i<a.length&&j<b.length&&a[i]===b[j]){rows.push({change:"same",line:a[i++]});j++}else if(j<b.length&&(i===a.length||t[i][j+1]>=t[i+1][j]))rows.push({change:"added",line:b[j++]});else rows.push({change:"removed",line:a[i++]})}return {lines:rows}},
 "rag-chunking": v=>{const text=[...String(v.text)],size=integer(v.size,1,100000),overlap=integer(v.overlap,0,size-1);if(text.length>100000)throw Error("Text too large");const rows=[];for(let i=0;i<text.length;i+=size-overlap){if(rows.length>=5000)throw Error("Too many chunks");const end=Math.min(i+size,text.length);rows.push({index:rows.length,start:i,end,text:text.slice(i,end).join("")});if(end===text.length)break}return {chunks:rows,chunkCount:rows.length,duplicatedCharacters:rows.reduce((a,x)=>a+x.end-x.start,0)-text.length}},
-"docker-compose-visualizer": v=>{const s=object(v.compose).services;if(!s||typeof s!=="object")throw Error("Missing services");const rows=Object.entries(s).map(([service,x])=>{const deps=Array.isArray(x.depends_on)?x.depends_on:Object.keys(x.depends_on||{});return {service,image:x.image||null,dependsOn:deps,missing:deps.filter(d=>!own(s,d))}});return {services:rows}}
+"docker-compose-visualizer": v=>checkCompose(v.compose)
 };
 export async function runTool(id,input){ if(!Object.prototype.hasOwnProperty.call(engines,id)) throw Error('Unknown tool'); return await engines[id](input); }
