@@ -1,3 +1,15 @@
+# Progress — the memory calculator knows models and computers (2026-12-25)
+
+- `/dev-tools/local-llm-hardware/` is now titled "Can I Run This LLM? VRAM Calculator". A visitor chooses a computer or graphics card and sees which of 23 open models fit, which published file to download and how long a context it leaves room for. Before, the page asked for layers, KV heads and head dimension; that form stays for other models. Two static tables answer the same without JavaScript.
+- Fix of an existing tool under the M1 freeze, not a new tool. Reason: Google completes "llm vram calculator" and "can i run llm" in ten ways each (read 2026-12-25; no volumes). Two competitor pages were read (Flavio Copes, Sebastian Raschka): both multiply parameters by bits, and neither page states which published file is the best that fits or the longest context. A third (InventiveHQ) refused the request.
+- Data (`src/llm-models.mjs`): file sizes and architecture come from the GGUF headers and file lists on Hugging Face, with the revision of each repository. No weights were downloaded.
+- Check against llama.cpp 0.7.0 (build 11669): its `llama-fit-params` read the real headers and reported the context memory of 22 models at 8K and 40K tokens; the engine agrees within 1 MiB, also with an 8-bit cache for 21 of them. Working buffers were read on the GPU backend of an Apple M4 for eight models; the engine uses a line just above the highest. Qwen4 needs a newer llama.cpp and is sized from its source; the page says so.
+- CLI and MCP: `local-llm-hardware` takes an optional `model`. Only `context` and `available` are required in the schema now; the numeric form still needs every number and names a missing one. Optional MCP arguments are checked by type.
+- Links to an answer keep the choices after `#`, which browsers do not send to a server. They hold only entries of the public lists.
+- To refresh the data: read the new file sizes and headers, then update the revision, the date and the measured values in `tests/llm-fit.test.mjs` together.
+- Results on Node 24.22.2: 302/302 unit tests, 249/249 core, build and static checks passed, Chromium 94/94. A separate model review found nine points; all are fixed, and the fixes were not reviewed again. Not checked: a model actually running, NVIDIA or AMD cards, Macs other than one M4 with 16 GB, Safari, Firefox, a screen reader.
+- Next: read Google Analytics users on this page (owner access needed).
+
 # Progress — the HAR page is a viewer (2026-12-25)
 
 - `/dev-tools/har-analyzer/` is now titled "HAR File Viewer & Analyzer". It opens files up to 100 MB (before: 1 MB, less than many real captures), lists every request with a waterfall, filters and sorts them, shows one request in detail, and saves a cleaned copy to share. Static text explains how to save, read and share a HAR file.

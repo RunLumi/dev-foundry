@@ -56,3 +56,11 @@ footer{border-top:1px solid var(--line);border-bottom:0}.foot{padding-top:32px;p
 .har-pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 12px;margin:0}.har-pairs dt{color:var(--muted);overflow-wrap:anywhere}.har-pairs dd{margin:0;overflow-wrap:anywhere}.har-pairs .hidden-value{color:var(--muted);font-style:italic}
 @media(max-width:900px){#har-summary{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.har-row{grid-template-columns:44px minmax(0,1fr) 58px 54px;grid-template-areas:"code address address address" "method bar size time";gap:4px 10px;padding:10px 4px}.har-code{grid-area:code}.har-address{grid-area:address}.har-method{grid-area:method;font-size:12px}.har-size{grid-area:size;font-size:12px}.har-time{grid-area:time;font-size:12px}.har-type{display:none}.har-bar{grid-area:bar}.har-detail{padding-inline:4px}}
 @media(forced-colors:active){.har-fill i,.har-legend i{forced-color-adjust:none}}
+
+/* Model picker on the memory calculator. */
+#llm-list{list-style:none;margin:0 0 12px;padding:0;border-top:1px solid var(--line)}#llm-list>li{border-bottom:1px solid var(--line)}#llm-status{font-size:20px;font-weight:600;color:var(--heading);margin:20px 0 12px}
+.llm-model>summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1.1fr);gap:4px 12px;align-items:center;min-height:48px;padding:8px;cursor:pointer;list-style:none;border-radius:4px}.llm-model>summary::-webkit-details-marker{display:none}.llm-model>summary:hover,.llm-model[open]>summary{background:var(--soft)}.llm-model>p,.llm-model>.table-wrap{margin:8px}
+.llm-verdict{font-weight:650}.llm-verdict.fits{color:var(--color-success-green)}.llm-verdict.no{color:var(--color-risk-red)}.llm-best,.llm-room{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.llm-table td,.llm-table th{padding:6px 10px;font-size:14px;max-width:none;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+.llm-table th{background:transparent}.llm-model{margin:0}
+@media(max-width:700px){.llm-model>summary{grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 8px}.llm-room:empty{display:none}}

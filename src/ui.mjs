@@ -6,6 +6,7 @@ import {findScenario} from './scenarios.mjs';
 const domTools=new Set(['mermaid-editor','architecture-designer','svg-inspector','css-animation']);
 const $ = s=>document.querySelector(s);
 if($('#har-viewer'))import('./har-viewer.mjs').catch(()=>{$('#har-status').textContent='The viewer could not start. Reload the page.'});
+if($('#llm-picker'))import('./llm-picker.mjs').catch(()=>{$('#llm-status').textContent='The picker could not start. Reload the page.'});
 const form=$('#tool-form');
 if(form){
  const tool={id:form.dataset.tool};

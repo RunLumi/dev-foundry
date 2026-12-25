@@ -7,7 +7,7 @@ const aliases={
   "har-analyzer": "chrome devtools network waterfall slow request page performance latency har file viewer reader open sanitizer cleaner remove cookies",
   "har-comparison": "performance regression compare network captures before after",
   "llm-cost-calculator": "ai inference pricing tokens spend budget",
-  "local-llm-hardware": "vram ram gpu memory fit quantization llama",
+  "local-llm-hardware": "vram ram gpu memory fit quantization llama can i run local ai model qwen gemma gguf mac",
   "token-estimator": "token count llm estimate text",
   "distributed-system-simulator": "outage recovery failure traffic burst distributed queue load",
   "slo-error-budget": "uptime availability downtime reliability sla burn rate",

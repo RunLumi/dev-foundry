@@ -1,3 +1,4 @@
+import {models} from './llm-models.mjs';
 export const flagshipMetadata = {
   "llm-cost-calculator": {
     "description": "Estimate LLM cost, cache savings, budget limits and workload growth using explicit token prices.",
@@ -24,14 +25,27 @@ export const flagshipMetadata = {
     ]
   },
   "local-llm-hardware": {
-    "description": "Estimate model weights, KV cache, context capacity, batch size and memory headroom.",
-    "notes": "Weights use parameter count × bits; KV memory uses 2 × layers × KV heads × head dimension × bytes × context × batch. Includes explicit overhead and reserved memory. Uniform decoder architecture assumption; not a measured hardware benchmark.",
+    "title": "Can I Run This LLM? VRAM Calculator",
+    "description": "Choose your computer and see which open models fit its memory, which file to download and how long a context it leaves room for. Runs in your browser.",
+    "notes": "The model list uses published file sizes and sizes the context as llama.cpp allocates it, for one conversation. It estimates memory, not speed or quality. The formula for other models: weights use parameter count × bits; KV memory uses 2 × layers × KV heads × head dimension × bytes × context × batch. Includes explicit overhead and reserved memory. Uniform decoder architecture assumption; not a measured hardware benchmark.",
+    "optional": ["params", "bits", "layers", "kvHeads", "headDim", "batch", "kvBits", "overhead"],
     "extra": [
+      {
+        "key": "model",
+        "label": "Listed model id; replaces the architecture numbers. Empty: use the numbers",
+        "value": "",
+        "kind": "text",
+        "agentOnly": true,
+        "optional": true,
+        "options": ["", ...models.map(m => m.id)]
+      },
       {
         "key": "reserveGiB",
         "label": "Reserved system memory (GiB)",
         "value": 2,
-        "kind": "number"
+        "kind": "number",
+        "optional": true,
+        "agentDefault": false
       }
     ]
   },

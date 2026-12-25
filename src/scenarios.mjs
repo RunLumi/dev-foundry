@@ -106,6 +106,7 @@ export const scenarios = [
     "title": "Can an 8B four-bit model fit in 16 GiB?",
     "description": "Estimate memory using 32 layers, 8 KV heads, 128 head dimension, 16-bit KV cache, and explicit runtime and OS reserves. This is a synthetic architecture example, not a device benchmark.",
     "values": {
+      "model": "",
       "params": 8,
       "bits": 4,
       "layers": 32,
@@ -129,6 +130,7 @@ export const scenarios = [
     "title": "Why long context increases memory demand",
     "description": "Increase the same illustrative 8B architecture to 131,072 context tokens and observe the KV cache cost.",
     "values": {
+      "model": "",
       "params": 8,
       "bits": 4,
       "layers": 32,

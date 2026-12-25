@@ -12,7 +12,7 @@ export const workflows = [
   ], supporting: ['http-request-inspector', 'openapi-visualizer', 'streaming-debugger', 'webhook-inspector'], finish: 'A reviewable contract or network report. A clean comparison is not a guarantee, and capture-level changes do not prove causation.' },
   { id: 'ai-engineering', title: 'Size AI workloads and costs', description: 'Budget model requests, estimate memory requirements and inspect actual agent execution.', steps: [
     { tool: 'llm-cost-calculator', job: 'Enter current provider prices and workload assumptions; inspect monthly spending and budget headroom.' },
-    { tool: 'local-llm-hardware', job: 'Estimate weight memory, KV cache, runtime reserve and supported context or batch size.' },
+    { tool: 'local-llm-hardware', job: 'Choose your computer and see which open models fit its memory, or enter the numbers of another model.' },
     { tool: 'context-window', job: 'Check context capacity using token counts from the actual model.' },
     { tool: 'agent-trace-viewer', job: 'Inspect recorded spans for slow or failed operations.' }
   ], supporting: ['model-comparison', 'token-estimator', 'agent-cost-simulator', 'benchmark-explorer'], finish: 'An explicit cost and capacity estimate with stated assumptions. Verify prices, tokenizer counts and runtime performance independently.' },

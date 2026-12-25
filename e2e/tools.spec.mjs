@@ -21,7 +21,7 @@ test('pin preferences contain only tool slugs',async({page})=>{await page.goto('
 test('local file import and keyboard run keep input private',async({page})=>{const requests=[];page.on('request',r=>requests.push(r.url()+(r.postData()||'')));await page.goto('/dev-tools/json-diff/');await page.locator('[data-import-field="before"]').setInputFiles({name:'before.json',mimeType:'application/json',buffer:Buffer.from('{"private-fixture":1}')});await expect(page.locator('#field-before')).toHaveValue('{"private-fixture":1}');await page.locator('#field-after').fill('{"private-fixture":2}');await page.locator('#field-after').press('Control+Enter');await expect(page.locator('#status')).toContainText('Complete');await expect(page.locator('#download-patch')).toBeVisible();await page.locator('#field-after').fill('{}');await expect(page.locator('#download-patch')).toBeHidden();await expect(page.locator('#copy')).toBeDisabled();expect(requests.every(r=>!r.includes('private-fixture'))).toBeTruthy()});
 test('OpenAPI YAML compares files in browser',async({page})=>{await page.goto('/dev-tools/api-compatibility/');await page.locator('#field-before').fill('openapi: 3.0.3\npaths:\n  /users:\n    get:\n      responses:\n        "200":\n          description: OK\n');await page.locator('#field-after').fill('openapi: 3.0.3\npaths: {}\n');await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete',{timeout:20000});await expect(page.locator('#output')).toContainText('Operation removed')});
 
-test('global launcher finds developer intent from any tool',async({page})=>{const requests=[];page.on('request',r=>requests.push(r.url()));await page.goto('/dev-tools/json-patch/');await page.locator('#launcher-open').click();await expect(page.locator('#tool-launcher')).toBeVisible();await expect(page.locator('#launcher-results a').first()).toBeVisible();await page.locator('#tool-launcher input').fill('gpu vram');await expect(page.locator('#launcher-results a').first()).toContainText('Local LLM Hardware');await page.locator('#tool-launcher input').press('Enter');await expect(page).toHaveURL(/\/dev-tools\/local-llm-hardware\/$/);expect(requests.every(url=>!url.includes('gpu%20vram'))).toBeTruthy()});
+test('global launcher finds developer intent from any tool',async({page})=>{const requests=[];page.on('request',r=>requests.push(r.url()));await page.goto('/dev-tools/json-patch/');await page.locator('#launcher-open').click();await expect(page.locator('#tool-launcher')).toBeVisible();await expect(page.locator('#launcher-results a').first()).toBeVisible();await page.locator('#tool-launcher input').fill('gpu vram');await expect(page.locator('#launcher-results a').first()).toContainText('Can I Run This LLM');await page.locator('#tool-launcher input').press('Enter');await expect(page).toHaveURL(/\/dev-tools\/local-llm-hardware\/$/);expect(requests.every(url=>!url.includes('gpu%20vram'))).toBeTruthy()});
 
 test('task-oriented discovery connects real workflow steps',async({page})=>{await page.goto('/dev-tools/');await page.getByRole('link',{name:/Debug JSON and data/}).click();await expect(page).toHaveURL(/\/dev-tools\/workflows\/#json-data$/);const workflow=page.locator('#json-data');await expect(workflow.getByRole('link',{name:'JSON Diff & Patch Generator'})).toBeVisible();await workflow.getByRole('link',{name:'JSON Diff & Patch Generator'}).click();await expect(page).toHaveURL(/\/dev-tools\/json-diff\/$/);await expect(page.locator('.workflow-membership')).toContainText('Debug JSON and data');await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete');await expect(page.locator('#download-patch')).toBeVisible()});
 
@@ -117,3 +117,33 @@ test('HAR viewer opens a file above 1 MB, pages the list and stays private',asyn
  expect(requests.every(r=>!r.includes('private-fixture'))).toBe(true);
 });
 test('HAR help is readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/har-analyzer/');await expect(page.getByRole('heading',{name:'How to save a HAR file'})).toBeVisible();await expect(page.locator('#har-file')).toBeDisabled();await ctx.close()});
+
+test('model picker answers for a computer, keeps choices in the link and never sends them',async({page})=>{
+ const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
+ await page.goto('/dev-tools/local-llm-hardware/');
+ const list=page.locator('#llm-list');
+ await expect(list.locator('.llm-model')).toHaveCount(23);
+ await expect(page.locator('#llm-status')).toContainText('models fit in about 12.0 GiB');
+ await page.locator('#llm-computer').selectOption('mac-16gb');
+ await expect(page.locator('#llm-ram-field')).toBeHidden();
+ await expect(page.locator('#llm-status')).toContainText('11.8 GiB for the graphics cores');
+ await page.locator('#llm-computer').selectOption('gpu-24gb');
+ await page.locator('#llm-model').selectOption('qwen3.8-27b');
+ await expect(list.locator('.llm-model')).toHaveCount(1);
+ await expect(list.locator('.llm-verdict')).toHaveText('Fits');
+ await expect(list.locator('.llm-best')).toContainText('UD-Q5_K_M');
+ expect(page.url()).not.toContain('#');await page.locator('#llm-share').click();const url=await page.locator('#llm-share-status a').getAttribute('href');expect(url).toContain('#computer=gpu-24gb');expect(url).toContain('model=qwen3.8-27b');
+ await page.goto('about:blank');await page.goto(url);
+ await expect(page.locator('#llm-model')).toHaveValue('qwen3.8-27b');await expect(page.locator('#llm-computer')).toHaveValue('gpu-24gb');
+ await page.goto('about:blank');await page.goto('/dev-tools/local-llm-hardware/#computer=nope&model=%3Cimg%3E&context=7');
+ await expect(page.locator('#llm-computer')).toHaveValue('gpu-12gb');await expect(list.locator('.llm-model')).toHaveCount(23);
+ expect(requests.some(u=>u.includes('gpu-24gb'))).toBe(false);expect(errors).toEqual([]);
+});
+test('model picker fits a small phone and works from the keyboard',async({page})=>{
+ await page.setViewportSize({width:320,height:640});await page.goto('/dev-tools/local-llm-hardware/');
+ for(const row of await page.locator('.llm-model>summary').all()){const boxes=await row.locator('strong,.llm-verdict').evaluateAll(e=>e.map(x=>x.getBoundingClientRect()).map(r=>[r.top,r.bottom,r.height]));expect(boxes[1][0]).toBeGreaterThanOrEqual(boxes[0][1]-1);expect(boxes[0][2]).toBeLessThan(40)}
+ const first=page.locator('.llm-model>summary').first();await expect(first).toBeVisible();
+ await first.focus();await page.keyboard.press('Enter');await expect(page.locator('.llm-model').first().locator('table')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+ await expect(page.locator('#tool-form')).not.toContainText('Listed model id');
+});
