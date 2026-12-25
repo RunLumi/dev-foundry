@@ -14,6 +14,7 @@ function cost(v){
 }
 
 function hardware(v){
+ for(const key of ["params","bits","layers","kvHeads","headDim","context","batch","kvBits","overhead","available"])if(v[key]===undefined)throw Error(key+": missing; give every architecture number, or a listed model");
  const params=number(v.params,.001,2000),bits=number(v.bits,1,32),layers=whole(v.layers,1,1024),heads=whole(v.kvHeads,1,1024),dim=whole(v.headDim,1,4096),context=whole(v.context,1,1e7),batch=whole(v.batch,1,1024),kvBits=number(v.kvBits,1,32);
  const overhead=number(v.overhead,0,500)/100,available=number(v.available,0,1e6),reserve=number(v.reserveGiB??0,0,1e6),factor=1+overhead;
  const weights=params*1e9*bits/8/2**30,perToken=2*layers*heads*dim*kvBits/8/2**30,kv=perToken*context*batch,total=(weights+kv)*factor+reserve;

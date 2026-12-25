@@ -2,7 +2,7 @@ const allowed=["api-compatibility","database-schema-diff","json-diff","cidr-calc
 const protocolVersion="2025-11-25";
 function definitions(catalog){
  const indexed=new Map(catalog.map(t=>[t.id,t]));
- return allowed.map(id=>{const t=indexed.get(id);if(!t)throw Error("Missing MCP tool "+id);if(t.fields.some(f=>f.kind==="secret"))throw Error("Secret fields forbidden");const properties=Object.fromEntries(t.fields.map(f=>[f.key,{type:f.kind==="number"?"number":"string",description:f.label,default:f.value,...(f.kind==="number"?{}:{maxLength:1000000})}]));return {name:t.id,title:t.title,description:t.description+" Limits: "+t.notes,inputSchema:{type:"object",properties,required:t.fields.map(f=>f.key),additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}});
+ return allowed.map(id=>{const t=indexed.get(id);if(!t)throw Error("Missing MCP tool "+id);if(t.fields.some(f=>f.kind==="secret"))throw Error("Secret fields forbidden");const properties=Object.fromEntries(t.fields.map(f=>[f.key,{type:f.kind==="number"?"number":"string",description:f.label,...(f.agentDefault===false?{}:{default:f.value}),...(f.options?{enum:f.options}:{}),...(f.kind==="number"?{}:{maxLength:1000000})}]));return {name:t.id,title:t.title,description:t.description+" Limits: "+t.notes,inputSchema:{type:"object",properties,required:t.fields.filter(f=>!f.optional).map(f=>f.key),additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}});
 }
 
 function createSession(catalog,execute){
@@ -32,7 +32,7 @@ function createSession(catalog,execute){
   if(!isObj(args))return failed(id,"Arguments must be an object");
   const props=tool.inputSchema.properties;
   for(const k of Object.keys(args))if(!Object.hasOwn(props,k))return failed(id,"Unknown argument: "+k);
-  for(const k of tool.inputSchema.required){const val=args[k],type=props[k].type;if(!Object.hasOwn(args,k)||typeof val!==type||(type==="number"&&!Number.isFinite(val))||(type==="string"&&val.length>1000000))return failed(id,"Missing or invalid argument: "+k);}
+  for(const k of new Set([...tool.inputSchema.required,...Object.keys(args)])){const val=args[k],type=props[k].type;if(!Object.hasOwn(args,k)||typeof val!==type||(type==="number"&&!Number.isFinite(val))||(type==="string"&&val.length>1000000))return failed(id,"Missing or invalid argument: "+k);}
   if(JSON.stringify(args).length>1200000)return failed(id,"Input too large");
   try{
    const result=await execute(tool.name,args);
