@@ -90,14 +90,22 @@ const evaluate=line=>line.replace(/cidrsubnet\(\s{0,20}"([^"]{1,60})"\s{0,20},\s
  const b=parseBlock(base),prefix=b?b.prefix+Number(bits):0;
  return !b||prefix>b.bits||BigInt(number)>=1n<<BigInt(bits)?whole:`"${cidr(b.start+BigInt(number)*sizeOf(b.bits,prefix),prefix,b.bits)}"`;
 });
-const expression=line=>/cidrsubnets?\s{0,20}\(|cidrhost\s{0,20}\(/.test(line)||/[\d.]\$\{|\}[./]\d|\}\.\$\{/.test(line)||/(cidr|address_prefix|address_space|cidr_?blocks?)\w{0,40}"?\s{0,20}[=:]\s{0,20}\[?\s{0,20}"?(\$\{)?(var|local|each|module|data|count|aws_\w{1,60}|azurerm_\w{1,60}|google_\w{1,60})\./i.test(line);
+// A range built from variables cannot be read at all; a variable beside plain ranges only hides a part.
+const built=line=>/cidrsubnets?\s{0,20}\(|cidrhost\s{0,20}\(/.test(line)||/[\d.]\$\{|\}[./]\d|\}\.\$\{/.test(line);
+const variable=line=>/(?:cidr\w{0,40}|subnets|address_?prefix(?:es)?|address_?space)"?\s{0,20}[:=]/i.test(line)&&/\b(?:var|local|each|module|data|count|aws_\w{1,60}|azurerm_\w{1,60}|google_\w{1,60})\.[a-z_]|!(?:Ref|Sub|Select|GetAtt|Cidr)\b|Fn::/i.test(line)&&!/\.ids?\b|_ids?\b/.test(line);
+const quads=text=>text.match(/(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])/g)?.length??0;
+// 10.0.4.*, 10.0.4.x/24 and 10.5.*.* as blocks. An x needs all four places, because 1.2.x is usually a version.
+const stars=line=>line.replace(/(?<![\w.])(\d{1,3}(?:\.\d{1,3}){0,2})((?:\.[*xX]){1,3})(?:\/\d{1,2})?(?![\w.*])/g,(all,known,rest)=>{
+ const parts=known.split('.');if(/x/i.test(rest)&&parts.length+rest.length/2!==4)return all;
+ return [...parts,'0','0','0'].slice(0,4).join('.')+'/'+8*parts.length;
+});
 // Shortened networks, as in "netstat -rn" on a Mac: 10.0.1/24, 10/8, or 10.0.2 at the start of a route.
 function shortened(t,first,next,after){
  const m=/^(\d{1,3}(?:\.\d{1,3}){0,2})(?:\/(\d{1,2}))?$/.exec(t);if(!m)return null;
  const parts=m[1].split('.'),address=parseAddress([...parts,'0','0','0'].slice(0,4).join('.'));if(!address)return null;
  const route=first&&(/^link#/.test(next??'')||(parseAddress((next??'').replace(/%.*/,''))&&/^U[A-Za-z]*$/.test(after??'')));
  const prefix=m[2]!==undefined?Number(m[2]):8*parts.length;
- if(m[2]===undefined?!route:prefix>32||(parts.length<3&&prefix>8*parts.length))return null;
+ if(m[2]===undefined?!route:prefix>32||(parts.length<3&&prefix>8*parts.length)||(parts.length===1&&!route&&!(first&&prefix===8)))return null;
  const r=block(address,prefix);return r.moved?null:r;
 }
 // Finds the ranges in pasted text: plain lists, Terraform, JSON of the cloud command lines, route tables, masks and "a - b".
@@ -107,31 +115,42 @@ export function readRanges(text){
  let besides=0,defaults=0,comments=0;
  String(text).split(/\r\n|\r|\n/).forEach((raw,index)=>{
   const line=index+1,comment=/^\s*(#|\/\/)/.test(raw),known=evaluate(raw);
-  if(!comment&&expression(known)){formulas.push(line);return}
-  const tokens=known.replace(/(^|[^\d.])(\d{1,3}\.\d{1,3})\.(?:(\d{1,3})|[*xX])\.?[*xX]?(?![\w.*/])/g,(all,before,two,three)=>/[*xX]$/.test(all)?before+two+'.'+(three??'0')+'.0/'+(three===undefined?16:24):all)
-   .split(/[\s,;"'`“”‘’«»•·*()[\]{}<>=|]+/).map(t=>t.replace(/[.:]+$/,m=>m==='::'?m:'').replace(/^:(?!:)/,'')).filter(Boolean);
+  if(!comment&&built(known)){formulas.push(line);return}
+  if(!comment&&variable(known))formulas.push(line);
+  const plain=stars(known.replace(/\\[nrt]/g,' ').replace(/[–—‒―]/g,'-'));
+  const tokens=plain.split(/[\s,;"'`“”‘’«»•·*()[\]{}<>=|+&]+/).map(t=>t.length>100?t:t.replace(/[.:]+$/,m=>m==='::'?m:'').replace(/^:(?!:)/,'')).filter(Boolean);
   if(!tokens.length)return;
-  const words=[],found=[],single=[];let neighbours=false,lastSingle=-9;
+  const words=[],found=[],single=[];let neighbours=false,lastSingle=-9,seen=0;
   for(let i=0;i<tokens.length;i++){
    let t=tokens[i];
-   if(t.length>100){if(/\d\.\d{1,3}\.\d/.test(t.slice(0,2000)))unread.push({line,text:t.slice(0,40)});continue} // No address is so long, and the patterns below stay quick.
-   const next=tokens[i+1],after=tokens[i+2];
+   if(t.length>100){if(/\d\.\d{1,3}\.\d/.test(t.slice(0,2000))){unread.push({line,text:t.slice(0,40)});seen=Infinity}continue} // No address is so long, and the patterns below stay quick.
+   const next=tokens[i+1],after=tokens[i+2],tag=/^([a-z][\w-]*):(\d.*)$/i.exec(t);
+   if(tag&&!parseBlock(t)&&!parseAddress(t)){words.push(tag[1]);t=tag[2]}
+   seen+=quads(t);
    let r=parseBlock(t),used=1;
    if(!r&&!parseAddress(t)){
-    if(/[-–]/.test(t)){const [a,b,c]=t.split(/[-–]/);if(c===undefined&&parseAddress(a)&&parseAddress(b)){r=parseRange(a,b);if(!r){unread.push({line,text:t});continue}}}
+    const ends=t.split('-'),from=parseAddress(ends[0]);
+    if(ends.length===2&&from){
+     // 10.0.4.10-20 counts in the last place.
+     const to=from.bits===32&&/^\d{1,3}$/.test(ends[1])?ends[0].replace(/\d+$/,ends[1]):ends[1];
+     r=parseRange(ends[0],to);if(!r){unread.push({line,text:t});continue}
+    }
     if(!r){r=shortened(t,i===0,next,after);if(r)guesses.push(`Line ${line}: ${t} was read as ${show(r)}.`)}
     if(!r){
      // An address with something attached, such as web-10.0.1.0/24 or ip6:2001:db8::/48.
      const inside=/(?:^|[^\d.])((?:\d{1,3}\.){3}\d{1,3}(?:\/\d{1,2})?)(?![\d./])/.exec(t)?.[1];
      const six=/^[a-z][\w-]*:(.+)$/i.exec(t)?.[1];
      const part=inside&&(parseBlock(inside)||parseAddress(inside))?inside:six&&(parseBlock(six)||parseAddress(six)?.bits===128)?six:null;
+     if(part&&/^v$/i.test(t.slice(0,-part.length)))continue; // A version, such as v1.2.3.4.
+     const around=part?t.replace(part,' '):'';
+     if(part&&(/ -?\d|\d-? /.test(around)||/(\d{1,3}\.){3}/.test(around))){unread.push({line,text:t});continue}
      if(part){const rest=t.replace(part,'').replace(/^[-:/_@]+|[-:/_@]+$/g,'');if(rest)words.push(rest);t=part;r=parseBlock(t)}
     }
    }
    const address=r?null:parseAddress(t);
    if(address){
     const single4=address.bits===32;
-    if(/^(-|–|to)$/i.test(next??'')&&parseAddress(after??'')){r=parseRange(t,after);used=3;if(!r){unread.push({line,text:t+' - '+after});i+=2;continue}}
+    if(/^(-|–|to)$/i.test(next??'')&&parseAddress(after??'')){r=parseRange(t,after);used=3;if(!r){unread.push({line,text:t+' - '+after});seen+=quads(after);i+=2;continue}}
     else if(/^\/\d{1,3}$/.test(next??'')){r=parseBlock(t+next);used=2;if(!r){unread.push({line,text:t+' '+next});i++;continue}}
     else if(maskWord.test(next??'')&&after!==undefined&&(r=parseBlock(t+'/'+hexMask(after))))used=3;
     else if(single4&&netmask(next)!==null){r=block(address,netmask(next));used=2}
@@ -140,6 +159,8 @@ export function readRanges(text){
     else if(single4&&/^0\./.test(next??'')&&next!=='0.0.0.0'&&wildcardPrefix(next)!==null){r=block(address,wildcardPrefix(next));used=2}
     else if(single4&&next&&parse4(next)!==null&&/^(range|pool|excluded-address)$/i.test(tokens[i-1]??'')&&parseRange(t,next)){r=parseRange(t,next);used=2;guesses.push(`Line ${line}: ${t} ${next} was read as a range from the first to the second address.`)}
     else if(single4&&/^\d{1,2}$/.test(next??'')&&Number(next)>=1&&Number(next)<32&&address.value%sizeOf(32,Number(next))===0n&&address.value){r=block(address,Number(next));used=2;guesses.push(`Line ${line}: ${t} ${next} was read as ${show(r)}.`)}
+    if(!r&&single4&&/^\d{1,2}$/.test(next??'')&&Number(next)>=8&&Number(next)<32)guesses.push(`Line ${line}: ${t} was read as one address, although ${next} follows. If that is its size, write ${t}/${next}.`);
+    if(used>1&&r)seen+=quads(tokens.slice(i+1,i+used).join(' '));
     if(!r){
      if(single4&&netmask(t)!==null&&address.value>=0xf0000000n){guesses.push(`Line ${line}: ${t} is a mask without an address in front of it and was left out.`);continue}
      if(i-lastSingle===1)neighbours=true;lastSingle=i;
@@ -150,12 +171,14 @@ export function readRanges(text){
    else if(looksLikeAddress(t))unread.push({line,text:t.slice(0,60)});
    else if(!keywords.test(t))words.push(t);
   }
+  if(!comment&&seen<quads(plain))guesses.push(`Line ${line}: ${plural(quads(plain)-seen,'address was','addresses were')} not read. Write one range on each line.`);
+  if(!found.length&&!single.length&&words.some((w,k)=>/^prefix_?len(gth)?$/i.test(w)&&/^\d{1,3}$/.test(words[k+1]??'')))guesses.push(`Line ${line}: the size stands apart from its address, so the address counts alone. Write them together, such as 10.0.4.5/24.`);
   if(comment){comments+=found.length||single.length;return}
   const label=words.join(' ').slice(0,60);
   // In a route such as "10.0.1.0/24 via 10.0.0.1" the single address is a gateway, not a range in use.
   if(found.length)besides+=single.length;
   else if(neighbours)guesses.push(`Line ${line}: the addresses side by side were read as single addresses. For a range write "first - last".`);
-  else if(words.some(w=>/^(start|end|first|last|from|until)([-_]?(ip|addr(ess)?))?$/i.test(w)))guesses.push(`Line ${line}: ${single.map(s=>s.text).join(', ')||label} was read as a single address. For a range write "first - last" on one line.`);
+  else if(single.length&&words.some(w=>/^(start|end|first|last|from|until)([-_]?(ip|addr(ess)?))?$/i.test(w)))guesses.push(`Line ${line}: ${single.map(s=>s.text).join(', ')||label} was read as a single address. For a range write "first - last" on one line.`);
   else for(const s of single)if(s.bits===32&&s.start&&s.start%256n===0n)guesses.push(`Line ${line}: ${s.text} has no size, so it counts as one address. Write it as ${s.text}/24, for example.`);
   for(const r of found.length?found:single){
    if(r.start===0n&&(r.prefix===0||r.host)){defaults++;continue}
@@ -165,7 +188,7 @@ export function readRanges(text){
   }
  });
  const notes=[];
- if(formulas.length)notes.push(`${formulas.length===1?'Line':'Lines'} ${formulas.slice(0,20).join(', ')}${formulas.length>20?' and more':''} ${formulas.length===1?'holds':'hold'} a variable or formula that this page cannot calculate. The ${formulas.length===1?'range is':'ranges are'} missing here: write them as numbers.`);
+ if(formulas.length)notes.push(`${formulas.length===1?'Line':'Lines'} ${formulas.slice(0,20).join(', ')}${formulas.length>20?' and more':''} ${formulas.length===1?'holds':'hold'} a variable or formula that this page cannot calculate. What ${formulas.length===1?'it stands':'they stand'} for is missing here: write it as numbers.`);
  if(unread.length)notes.push(`Not a valid address or range, left out: ${unread.slice(0,20).map(u=>`"${u.text}" (line ${u.line})`).join(', ')}${unread.length>20?` and ${unread.length-20} more`:''}.`);
  notes.push(...guesses.slice(0,8));
  if(guesses.length>8)notes.push(`${guesses.length-8} more lines were read in a similar way. Check the list of ranges that were read.`);
@@ -259,19 +282,18 @@ function place(needs,free){
 }
 function findOverlaps(entries){
  const sorted=entries.map((e,i)=>({...e,i})).sort((a,b)=>a.bits-b.bits||(a.start<b.start?-1:a.start>b.start?1:a.end>b.end?-1:a.end<b.end?1:a.i-b.i));
- const pairs=[],involved=new Set(),guests=new Set();let count=0;
- const local=kinds.filter(k=>/^(Loopback|Multicast|Link-local)$/.test(k.name));
- const everywhere=e=>local.some(k=>k.bits===e.bits&&k.start<=e.start&&k.end>=e.end);
+ const pairs=[],involved=new Set(),guests=new Set(),repeated=new Set();let count=0;
+ const everywhere=e=>['127.0.0.0/8','169.254.0.0/16','224.0.0.0/4','255.255.255.255/32','fe80::/64','ff00::/8'].includes(show(e));
  for(let i=0;i<sorted.length;i++)for(let j=i+1;j<sorted.length;j++){
   const a=sorted[i],b=sorted[j];
   if(b.bits!==a.bits||b.start>a.end)break;
   // A host or gateway inside its own subnet is no conflict, and every network interface repeats the local ranges.
   if(b.start===b.end&&a.end>a.start){guests.add(b.i);continue}
-  if(a.start===a.end&&a.host&&b.host||everywhere(a)&&everywhere(b))continue;
+  if(a.start===b.start&&a.end===b.end&&(a.host||b.host||everywhere(a))){if(a.host||b.host)repeated.add(b.i);continue}
   count++;involved.add(a.i).add(b.i);
   if(pairs.length<MAX_OVERLAPS)pairs.push([a,b]);
  }
- return {count,involved,pairs,guests:guests.size};
+ return {count,involved,pairs,guests:guests.size,repeated:repeated.size};
 }
 const kinds=[
  [32,'0.0.0.0/8','"This network", not for hosts'],[32,'10.0.0.0/8','Private (RFC 1918)'],[32,'172.16.0.0/12','Private (RFC 1918)'],[32,'192.168.0.0/16','Private (RFC 1918)'],
@@ -398,6 +420,7 @@ export function subnetReport(input){
   if(merged.length<entries.length)rest={...rest,shortestList:merged};
  }
  if(overlap.count>MAX_OVERLAPS)warnings.push(`The first ${MAX_OVERLAPS} of ${overlap.count.toLocaleString('en-US')} overlaps are listed.`);
+ if(overlap.repeated)warnings.push(`${plural(overlap.repeated,'single address is','single addresses are')} listed more than once.`);
  if(overlap.guests)warnings.push(`${plural(overlap.guests,'single address lies','single addresses lie')} inside another range. ${overlap.guests===1?'It does':'They do'} not count as ${overlap.guests===1?'an overlap':'overlaps'}.`);
  const tidy=rows=>rows.map(row=>Object.fromEntries(Object.entries(row).filter(([,value])=>value!==null)));
  rest=Object.fromEntries(Object.entries(rest).map(([key,rows])=>[key,tidy(rows)]));

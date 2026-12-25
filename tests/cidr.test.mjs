@@ -74,14 +74,19 @@ test('text attached to a range, separate sizes and shortened networks are read',
   ['range 10.0.0.10 10.0.0.200;','10.0.0.10-10.0.0.200'],['ip dhcp excluded-address 10.0.0.1 10.0.0.99','10.0.0.1-10.0.0.99'],['permit ip host 10.0.0.5 10.0.1.0 255.255.255.0','10.0.1.0/24'],
   ['10.0.1/24          link#14   UCS  en0','10.0.1.0/24'],['10.0.2   link#14   UCS  en0','10.0.2.0/24'],['10.5     10.0.1.9  UGSc en0','10.5.0.0/16'],['10/8     10.0.1.9  UGSc','10.0.0.0/8'],
   ['inet 10.0.0.5 netmask 255.255.255.0 broadcast 10.0.0.255','10.0.0.0/24'],['inet 10.0.0.5 netmask 0xffffff00 broadcast 10.0.0.255','10.0.0.0/24'],['inet 10.0.0.5/24 brd 10.0.0.255 scope global eth0','10.0.0.0/24'],
+  ['10.0.4.10-20','10.0.4.10-10.0.4.20'],['10.0.4.1-254','10.0.4.1-10.0.4.254'],['10.0.12.5\u201410.0.12.9','10.0.12.5-10.0.12.9'],['pool:10.0.0.5-10.0.0.20','10.0.0.5-10.0.0.20'],['10.0.4.x/24','10.0.4.0/24'],['10.0.4.*/24','10.0.4.0/24'],['10.*.*.*','10.0.0.0/8'],['10.*','10.0.0.0/8'],['nginx 0/1 Pending 0 5d 10.0.9.7','10.0.9.7/32'],['172.16/12','172.16.0.0/12'],
   ['cidr_block = cidrsubnet("10.0.0.0/16", 8, 1)','10.0.1.0/24'],['Name = "${var.env}-a", cidr_block = "10.0.3.0/24"','10.0.3.0/24']
  ])assert.deepEqual(read(text),[want],text);
  assert.deepEqual(read('3 10.0.0.1\n12/25 party\n1/2 cup'),['10.0.0.1/32']);
 });
 test('a doubtful line is never silent',()=>{
+ assert.deepEqual(read('10.0.1.0/24+10.0.3.0/24 & 10.0.5.0/24\\n10.0.6.0/24'),['10.0.1.0/24','10.0.3.0/24','10.0.5.0/24','10.0.6.0/24']);
+ assert.deepEqual(read('cidr_blocks = concat(["10.0.1.0/24"], var.extra)'),['10.0.1.0/24']);
+ for(const quiet of ['name,start,end','leased from office','interface GigabitEthernet 0/1','version 1.2.x','image v1.2.3.4','subnet_id = aws_subnet.main.id','10.0.1.0/24 web','web,10.0.1.0/24,eu-west-1a,251','10.0.0.5-10.0.0.9 pool','10.0.0.0 255.255.255.0','- 10.0.1.0/24 # web'])assert.deepEqual(readRanges(quiet).notes,[],quiet);
  for(const [text,why] of [
   ['pool-a,10.0.0.10,10.0.0.200',/side by side/],['start-ip 10.0.0.10',/For a range write/],['10.0.4.0',/has no size/],['db,10.0.4.0,22',/was read as 10.0.4.0\/22/],['range 10.0.0.10 10.0.0.200',/read as a range/],
-  ['Subnet Mask . . . . : 255.255.255.0',/mask without an address/],['cidr_block = cidrsubnet(var.vpc_cidr, 8, 1)',/variable or formula/],['cidr_block = "10.0.${count.index}.0/24"',/variable or formula/],['cidr_block = var.main',/variable or formula/],['cidrsubnet("10.0.0.0/16", 8, 256)',/variable or formula/],
+  ['10.0.1.0/24-10.0.3.0/24',/Not a valid/],['private_subnets = var.private_subnets',/variable or formula/],['cidr_block = element(var.x, 0)',/variable or formula/],['cidr_blocks = concat(["10.0.1.0/24"], var.extra)',/variable or formula/],['CidrBlock: !Ref VpcCidr',/variable or formula/],
+  ['10.0.4.5,24',/although 24 follows/],['PrefixLength : 24',/size stands apart/],['Subnet Mask . . . . : 255.255.255.0',/mask without an address/],['cidr_block = cidrsubnet(var.vpc_cidr, 8, 1)',/variable or formula/],['cidr_block = "10.0.${count.index}.0/24"',/variable or formula/],['cidr_block = var.main',/variable or formula/],['cidrsubnet("10.0.0.0/16", 8, 256)',/variable or formula/],
   ['x'.repeat(90)+'-10.0.0.0/24-'+'y'.repeat(30),/Not a valid/]
  ])assert.match(readRanges(text).notes.join(' '),why,text);
  const r=subnetReport({cidr:'10.0.0.0/8',used:Array.from({length:30},(_,i)=>'10.0.'+i+'.5/24').join('\n')+'\n10.0.300.0/24'});assert.match(r.warnings[0],/10.0.300.0/);assert.ok(r.warnings.length<5);
@@ -90,6 +95,8 @@ test('hosts and gateways inside their subnet are not overlaps',()=>{
  const count=used=>subnetReport({cidr:'10.0.0.0/8',used}).overlapCount;
  assert.equal(count('default via 10.0.0.1 dev eth0\n10.0.0.0/24 dev eth0 src 10.0.0.5'),0);
  assert.equal(count('"Subnet": "10.1.0.0/16",\n"Gateway": "10.1.0.1"\n"IPv4Address": "10.1.0.2/16",'),1,'an interface address with its prefix names the block again');
+ assert.equal(count('10.0.1.1/32 link#14\n10.0.1.1 router'),0);
+ assert.equal(count('169.254.10.0/30 tunnel-a\n169.254.10.0/30 tunnel-b'),1);assert.equal(count('169.254.10.0/29 a\n169.254.10.0/30 b'),1);assert.match(subnetReport({cidr:'10.0.0.0/8',used:'10.0.0.7\n10.0.0.7'}).warnings.join(' '),/listed more than once/);
  assert.equal(count('10.0.0.0 255.255.255.0 On-link 10.0.0.20 281\n10.0.0.20 255.255.255.255 On-link 10.0.0.20 281\n10.0.0.255 255.255.255.255 On-link 10.0.0.20 281\n224.0.0.0 240.0.0.0 On-link 127.0.0.1 331\n224.0.0.0 240.0.0.0 On-link 10.0.0.20 281'),0);
  assert.match(subnetReport({cidr:'10.0.0.0/8',used:'10.0.0.0/24\n10.0.0.7'}).warnings.join(' '),/1 single address lies inside another range/);
 });
@@ -121,6 +128,6 @@ test('large input stays quick and bounded',()=>{
  assert.ok(performance.now()-start<4000);assert.ok(r.freeSpace.length<=2000);assert.ok(JSON.stringify(r).length<1000000);
  assert.equal(subnetReport({cidr:'10.0.0.0/8',used:Array(2000).fill('10.0.0.0/9').join('\n')}).overlapCount,1999000);
  assert.throws(()=>readRanges(Array(2001).fill('10.0.0.0/24').join('\n')),/More than 2,000/);
- const odd=performance.now();for(const text of [':'.repeat(900000),'1'.repeat(900000),'1.'.repeat(400000),'-'.repeat(900000),'a:'.repeat(400000),'/'.repeat(900000),'cidr'.repeat(240000),'cidr'+' '.repeat(900000),'cidr=aws_'+'a'.repeat(900000),'cidrsubnet("'.repeat(80000),'${'.repeat(450000),'1.1.'.repeat(240000)])readRanges(text);assert.ok(performance.now()-odd<3000);
+ const odd=performance.now();for(const text of [':'.repeat(900000),'1'.repeat(900000),'1.'.repeat(400000),'-'.repeat(900000),'a:'.repeat(400000),'/'.repeat(900000),'cidr'.repeat(240000),'cidr'+' '.repeat(900000),'cidr=aws_'+'a'.repeat(900000),'cidrsubnet("'.repeat(80000),'${'.repeat(450000),'1.1.'.repeat(240000),'.'.repeat(900000)+'x',':'.repeat(900000)+'x','1.x'.repeat(300000),'10.0.0.1 '.repeat(1500),'a'.repeat(900000)+':1'])readRanges(text);assert.ok(performance.now()-odd<3000);
 });
 test('agents see the optional arguments and no example ranges as defaults',()=>{const {inputSchema}=definitions(catalog).find(t=>t.name==='cidr-calculator');assert.deepEqual(inputSchema.required,['cidr']);assert.deepEqual(inputSchema.properties.provider.enum,['standard','aws','azure','gcp','oracle']);assert.equal(Object.hasOwn(inputSchema.properties.used,'default'),false);assert.equal(subnetReport({cidr:'10.0.0.0/24',used:'10.0.0.0/25'}).map,undefined)});

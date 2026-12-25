@@ -6,7 +6,7 @@
 - Rules of the providers were read in their documentation on 2026-12-25; the links are on the page. They cover the size of one IPv4 subnet only.
 - Independent expected values: `tests/fixtures/cidr-python.py` writes `cidr-python.json` with Python's `ipaddress` (100 networks, 40 plans, 40 address ranges). Placement is compared with a search of every position in 400 small networks.
 - CLI and MCP: same tool name; `cidr` stays the only required argument and earlier fields keep their names. New optional arguments `provider`, `used` and `needed`. `cidr` may be empty when only ranges are compared. IPv6 amounts are text, because they exceed exact numbers.
-- A separate model review found eleven points in the first version, most of them pasted ranges that were dropped or shrunk without a word; all are fixed with tests, and whatever is not certain is now a warning.
+- A separate model review read the reader twice and found eleven and ten points, most of them pasted ranges that were dropped or shrunk without a word. They are fixed, most with tests, and whatever is not certain is now a warning. The last fixes were not reviewed again.
 - Also fixed on every tool page: "Reset example" did nothing, because the button's id hid `form.reset()`.
 - Limits: 2,000 ranges, 500 new subnets, 2,000 free blocks in the list. The commands for AWS, Azure, Google Cloud and Docker on the page were not run against real accounts.
 - Node 22.14 fails `tests/compose.test.mjs` "large files are answered quickly" with a stack overflow, also on main before this change; 24.22.2 passes.
