@@ -2,7 +2,7 @@ const allowed=["api-compatibility","database-schema-diff","json-diff","cidr-calc
 const protocolVersion="2025-11-25";
 function definitions(catalog){
  const indexed=new Map(catalog.map(t=>[t.id,t]));
- return allowed.map(id=>{const t=indexed.get(id);if(!t)throw Error("Missing MCP tool "+id);if(t.fields.some(f=>f.kind==="secret"))throw Error("Secret fields forbidden");const properties=Object.fromEntries(t.fields.map(f=>[f.key,{type:f.kind==="number"?"number":"string",description:f.label,...(f.agentDefault===false?{}:{default:f.value}),...(f.options?{enum:f.options}:{}),...(f.kind==="number"?{}:{maxLength:1000000})}]));return {name:t.id,title:t.title,description:t.description+" Limits: "+t.notes,inputSchema:{type:"object",properties,required:t.fields.filter(f=>!f.optional).map(f=>f.key),additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}});
+ return allowed.map(id=>{const t=indexed.get(id);if(!t)throw Error("Missing MCP tool "+id);if(t.fields.some(f=>f.kind==="secret"))throw Error("Secret fields forbidden");const properties=Object.fromEntries(t.fields.map(f=>[f.key,{type:f.kind==="number"?"number":"string",description:f.label,...(f.agentDefault===false?{}:{default:f.value}),...(f.options?{enum:f.options}:{}),...(f.kind==="number"?{}:{maxLength:1000000})}]));return {name:t.id,title:t.agentTitle??t.title,description:t.agentDescription??t.description+" Limits: "+t.notes,inputSchema:{type:"object",properties,required:t.fields.filter(f=>!f.optional).map(f=>f.key),additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}}});
 }
 
 function createSession(catalog,execute){

@@ -6,7 +6,7 @@ const args=process.argv.slice(2);
 function die(message,code=1){console.error(message);process.exitCode=code}
 async function readText(stream,limit=1200000){let length=0;const chunks=[];for await(const chunk of stream){length+=chunk.length;if(length>limit)throw Error('Input exceeds size limit');chunks.push(chunk)}return new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks))}
 async function run(){const [command,first,second]=args;const id=command==='compare'?'api-compatibility':first,file=second;
- if(command==='list'){console.log(JSON.stringify(catalog.filter(t=>!domTools.has(t.id)).map(({id,title,category,description})=>({id,title,category,description})),null,2));return}
+ if(command==='list'){console.log(JSON.stringify(catalog.filter(t=>!domTools.has(t.id)).map(({id,title,category,description,agentTitle,agentDescription})=>({id,title:agentTitle??title,category,description:agentDescription??description})),null,2));return}
  const tool=catalog.find(t=>t.id===id);
  if(command==='describe'){if(!tool)throw Error('Unknown tool');console.log(JSON.stringify({...tool,cliAvailable:!domTools.has(id)},null,2));return}
  if(!['run','compare'].includes(command)||!tool||domTools.has(id))throw Error('Usage: lumi-dev list | describe TOOL | run TOOL [input.json|-] | compare OLD_SPEC NEW_SPEC');

@@ -23,3 +23,4 @@ test('every published MCP tool executes its advertised example through stdio',()
  assert.deepEqual(failures,[]);
 });
 test('invalid JSON input does not crash transport',()=>{const p=spawnSync(process.execPath,['src/mcp.mjs'],{input:'{bad json}\n'+JSON.stringify(init)+'\n',encoding:'utf8',timeout:10000});assert.equal(p.status,0,p.stderr);const lines=p.stdout.trim().split('\n').map(JSON.parse);assert.equal(lines[0].error.code,-32700);assert.equal(lines[1].id,1)});
+test('agents are told that the SQL tool takes text, not files',()=>{const t=definitions(catalog).find(x=>x.name==='sql-playground');assert.equal(t.title,'SQLite SQL Playground');assert.match(t.description,/not files/);assert.doesNotMatch(t.description,/browser/)});

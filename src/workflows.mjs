@@ -23,7 +23,7 @@ export const workflows = [
     { tool: 'retry-simulator', job: 'Compare retry amplification and capacity assumptions.' }
   ], supporting: ['queue-simulator', 'circuit-breaker', 'rate-limiter', 'cache-simulator', 'kafka-calculator', 'kubernetes-resource-calculator'], finish: 'A reproducible scenario and a concrete hypothesis for a real load test. A simulation is not a production benchmark.' },
   { id: 'database', title: 'Work with databases', description: 'Reproduce a query locally, inspect an index plan and review schema changes.', steps: [
-    { tool: 'sql-playground', job: 'Reproduce a query against a small local SQLite fixture.' },
+    { tool: 'sql-playground', job: 'Open a SQLite file, or reproduce a query against a small local fixture.' },
     { tool: 'database-index', job: 'Compare query plans before and after adding an index.' },
     { tool: 'database-schema-diff', job: 'Inspect changes between two JSON schema snapshots.' }
   ], supporting: [], finish: 'A reproducible query or schema comparison. SQLite plans are not a substitute for testing the production database engine.' }

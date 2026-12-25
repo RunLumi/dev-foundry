@@ -8,6 +8,7 @@ const domTools=new Set(['mermaid-editor','architecture-designer','svg-inspector'
 const $ = s=>document.querySelector(s);
 if($('#har-viewer'))import('./har-viewer.mjs').catch(()=>{$('#har-status').textContent='The viewer could not start. Reload the page.'});
 if($('#llm-picker'))import('./llm-picker.mjs').catch(()=>{$('#llm-status').textContent='The picker could not start. Reload the page.'});
+if($('#db-viewer'))import('./sqlite-viewer.mjs').catch(()=>{$('#db-status').textContent='The viewer could not start. Reload the page.'});
 const form=$('#tool-form');
 if(form){
  const tool={id:form.dataset.tool};
