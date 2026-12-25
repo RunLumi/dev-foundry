@@ -15,7 +15,7 @@
     "check:static": "node scripts/check-static.mjs",
     "test:e2e": "playwright test",
     "mcp": "node src/mcp.mjs",
-    "verify:core": "node --test tests/core.test.mjs tests/har-file.test.mjs tests/llm-fit.test.mjs tests/cron.test.mjs tests/compose.test.mjs tests/flagships.test.mjs tests/openapi.test.mjs tests/openapi-rules.test.mjs tests/swagger.test.mjs tests/cli.test.mjs tests/mcp.test.mjs tests/local-policy.test.mjs tests/navigation-policy.test.mjs tests/data-workbench.test.mjs tests/network-workbench.test.mjs tests/palette-policy.test.mjs tests/release-gates.test.mjs tests/workflows.test.mjs tests/result-view.test.mjs",
+    "verify:core": "node --test tests/core.test.mjs tests/har-file.test.mjs tests/sqlite-file.test.mjs tests/llm-fit.test.mjs tests/cron.test.mjs tests/compose.test.mjs tests/flagships.test.mjs tests/openapi.test.mjs tests/openapi-rules.test.mjs tests/swagger.test.mjs tests/cli.test.mjs tests/mcp.test.mjs tests/local-policy.test.mjs tests/navigation-policy.test.mjs tests/data-workbench.test.mjs tests/network-workbench.test.mjs tests/palette-policy.test.mjs tests/release-gates.test.mjs tests/workflows.test.mjs tests/result-view.test.mjs",
     "doctor": "node scripts/doctor.mjs",
     "release:check": "node scripts/release-check.mjs",
     "agent:setup": "node scripts/agent-setup.mjs",

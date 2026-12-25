@@ -40,11 +40,11 @@ export function tableSections(result) {
   return tables;
 }
 
-function csvCell(value) {
+export function csvCell(value) {
   // CSV is for spreadsheets, not an exact interchange format. Neutralize formulas.
   if (value === undefined || value === null) return '';
   let text = typeof value === 'object' ? JSON.stringify(value) : String(value);
-  if (typeof value !== 'number' && /^[\s\u0000-\u001f\u007f\uFEFF]*[=+\-@]/u.test(text)) text = "'" + text;
+  if (typeof value !== 'number' && typeof value !== 'bigint' && /^[\s\u0000-\u001f\u007f\uFEFF]*[=+\-@]/u.test(text)) text = "'" + text;
   else if (/^[\t\r\n]/.test(text)) text = "'" + text;
   return '"' + text.replaceAll('"', '""') + '"';
 }

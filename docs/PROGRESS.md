@@ -1,3 +1,16 @@
+# Progress — the SQL page opens SQLite files (2026-12-25)
+
+- `/dev-tools/sql-playground/` is now titled "SQLite Viewer: Open a .db File Online". A visitor opens a `.db` file of up to 300 MB, browses, sorts and searches its tables, sees a row in full (with pictures), runs SQL, stops a query that never ends, and saves CSV or one complete `.db`. The form for SQL without a file stays below. The address is unchanged.
+- Fix of an existing tool under the M1 freeze, not a new tool. Reason: Google completes "sqlite viewer" in ten ways, among them "sqlite viewer online" and "sqlite viewer web app" (read 2026-12-25; no volumes), and the page could not open a file. Other viewers were seen in search results only; none was opened or compared.
+- Write-ahead log: SQLite opens `app.db` without its `app.db-wal` and shows older rows without an error. The page says when that file is missing, and `mergeWal` in `src/sqlite-file.mjs` applies the finished transactions of a log chosen with the database. Tests compare the result with files written by Node's own SQLite, at page sizes 512, 4096 and 65536, with shrinking databases, cut and damaged logs.
+- Integers above 2^53 stay exact. The CSV of a query holds the rows of that run; the statement is not run again.
+- Privacy: the file stays in `src/sqlite-worker.mjs` on the device, and only a copy in memory is changed.
+- CLI and MCP: the tool keeps its name, arguments and results. Opening files is browser only: a path argument would let an agent read any file, and the `sqlite3` command does that job. Agents see their own title and description, which say so.
+- Known limits: no encrypted files, fts5 or rtree; search ignores case only for A to Z; a query result over about 200 MB cannot be saved as CSV.
+- Measured in Node on a Mac: a 221 MB database with a 115 MB log merged in 0.1 s, a page of rows took 14 ms, a search through 1.4 million rows 1.4 s. In Chromium a 152 MB file opened in 0.2 s.
+- Results on Node 24.22.2: 579/579 unit tests, 526/526 core, build and static checks passed, Chromium 103/103. A separate model review found nine points; all are fixed, and the fixes were not reviewed again. Not checked: Safari, Firefox, a screen reader, files taken from a phone.
+- Next: read Google Analytics users on this page (owner access needed).
+
 # Progress — the Compose page is a validator (2026-12-25)
 
 - `/dev-tools/docker-compose-visualizer/` is now titled "Docker Compose Validator: Check Your YAML". It takes a Compose file as YAML or JSON and lists its errors with the line, what to change and the words Docker Compose uses. It also warns about files that Compose accepts but that fail later, lists variables without a default, and shows the start order. Static text explains 13 messages and gives a correct file to start from. The address is unchanged.

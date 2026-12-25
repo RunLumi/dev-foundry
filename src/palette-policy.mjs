@@ -11,7 +11,7 @@ const aliases={
   "token-estimator": "token count llm estimate text",
   "distributed-system-simulator": "outage recovery failure traffic burst distributed queue load",
   "slo-error-budget": "uptime availability downtime reliability sla burn rate",
-  "sql-playground": "sqlite query database execute sql",
+  "sql-playground": "sqlite query database execute sql playground viewer browser open db sqlite3 file wal",
   "database-index": "explain query plan sqlite indexing performance",
   "jwt-decoder": "token claims base64 jwt decode",
   "docker-compose-visualizer": "docker-compose.yml compose yaml validator linter lint checker syntax check containers",
