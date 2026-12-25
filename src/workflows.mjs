@@ -9,7 +9,7 @@ export const workflows = [
     { tool: 'api-compatibility', job: 'Compare the old and new OpenAPI or Swagger files; review breaking changes and unresolved constructs.' },
     { tool: 'har-analyzer', job: 'Open a HAR file, find slow and failed requests, and save a copy without cookies and tokens.' },
     { tool: 'har-comparison', job: 'Compare captures taken under equivalent workloads and cache conditions.' }
-  ], supporting: ['http-request-inspector', 'openapi-visualizer', 'streaming-debugger', 'webhook-inspector'], finish: 'A reviewable contract or network report. A clean comparison is not a guarantee, and capture-level changes do not prove causation.' },
+  ], supporting: ['http-request-inspector', 'openapi-visualizer', 'streaming-debugger', 'webhook-inspector', 'cidr-calculator'], finish: 'A reviewable contract or network report. A clean comparison is not a guarantee, and capture-level changes do not prove causation.' },
   { id: 'ai-engineering', title: 'Size AI workloads and costs', description: 'Budget model requests, estimate memory requirements and inspect actual agent execution.', steps: [
     { tool: 'llm-cost-calculator', job: 'Enter current provider prices and workload assumptions; inspect monthly spending and budget headroom.' },
     { tool: 'local-llm-hardware', job: 'Choose your computer and see which open models fit its memory, or enter the numbers of another model.' },

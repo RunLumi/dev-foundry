@@ -1,3 +1,17 @@
+# Progress — the CIDR page finds overlaps and free space (2026-12-25)
+
+- `/dev-tools/cidr-calculator/` is now titled "Subnet Calculator: CIDR Overlap & Free Space". Besides one network, a visitor can paste the ranges already in use and see which overlap (with both lines), what is still free, and where new subnets fit, given as a size or a number of hosts, by the usual rule or the rules of AWS, Azure, Google Cloud or Oracle Cloud. It also takes IPv6, masks and "first - last" ranges. The address is unchanged.
+- Fix of an existing tool under the M1 freeze, not a new tool. Reason: the page took one IPv4 block only. Google completes "subnet calculator", "cidr calculator", "cidr overlap", "ip range to cidr" and "ipv6 subnet calculator" in ten ways each (read 2026-12-25; no volumes). Search extracts of eight other calculators were read, none was used: most start from an empty block that is split and joined. This page starts from what is already in use.
+- Reading (`readRanges` in `src/cidr.mjs`): plain lists, Terraform (not its variables), JSON, `ip route`, `netstat -rn`, `route print`, netmasks and wildcards. Whatever is left out is said in the warnings. Hosts and gateways inside their own subnet do not count as overlaps.
+- Rules of the providers were read in their documentation on 2026-12-25; the links are on the page. They cover the size of one IPv4 subnet only.
+- Independent expected values: `tests/fixtures/cidr-python.py` writes `cidr-python.json` with Python's `ipaddress` (100 networks, 40 plans, 40 address ranges). Placement is compared with a search of every position in 400 small networks.
+- CLI and MCP: same tool name; `cidr` stays the only required argument and earlier fields keep their names. New optional arguments `provider`, `used` and `needed`. `cidr` may be empty when only ranges are compared. IPv6 amounts are text, because they exceed exact numbers.
+- A separate model review read the reader twice and found eleven and ten points, most of them pasted ranges that were dropped or shrunk without a word. They are fixed, most with tests, and whatever is not certain is now a warning. The last fixes were not reviewed again.
+- Also fixed on every tool page: "Reset example" did nothing, because the button's id hid `form.reset()`.
+- Limits: 2,000 ranges, 500 new subnets, 2,000 free blocks in the list. The commands for AWS, Azure, Google Cloud and Docker on the page were not run against real accounts.
+- Node 22.14 fails `tests/compose.test.mjs` "large files are answered quickly" with a stack overflow, also on main before this change; 24.22.2 passes.
+- Next: read Google Analytics users on this page (owner access needed).
+
 # Progress — the SQL page opens SQLite files (2026-12-25)
 
 - `/dev-tools/sql-playground/` is now titled "SQLite Viewer: Open a .db File Online". A visitor opens a `.db` file of up to 300 MB, browses, sorts and searches its tables, sees a row in full (with pictures), runs SQL, stops a query that never ends, and saves CSV or one complete `.db`. The form for SQL without a file stays below. The address is unchanged.
