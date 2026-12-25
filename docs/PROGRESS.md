@@ -1,3 +1,13 @@
+# Progress — the HAR page is a viewer (2026-12-25)
+
+- `/dev-tools/har-analyzer/` is now titled "HAR File Viewer & Analyzer". It opens files up to 100 MB (before: 1 MB, less than many real captures), lists every request with a waterfall, filters and sorts them, shows one request in detail, and saves a cleaned copy to share. Static text explains how to save, read and share a HAR file.
+- Fix of an existing tool under the M1 freeze, not a new tool. Reason: Google completes "har file viewer", "har file analyzer", "har viewer" and "open har file" in ten ways each (read 2026-12-25; no volumes), while the page refused files over 1 MB and never showed which request a row was about.
+- Privacy: the file stays in `src/har-worker.mjs`, a worker on the device. Values are hidden until the visitor asks. The cleaned copy (`src/har-file.mjs`) is built from a list of kept fields, so unknown fields are left out. It keeps host names, readable path parts, header names and the browser version, and the page says so.
+- CLI and MCP: the JSON report of `har-analyzer` is unchanged (1 MB, 5,000 entries, no paths). The viewer and the cleaned copy are browser only: their output holds paths, and a capture would have to pass through an agent first. The network skill now points to the page.
+- Known limit of the cleaned copy: a path part stays if it reads like words or short numbers. Of 50,000 random tokens each, 0.04% of 16 bytes and none of 24 or 32 bytes stayed; tokens of 6 to 9 bytes stay in 4 to 9% of cases.
+- Results on Node 24.22.2: 292/292 unit tests, 239/239 core, build and static checks passed, Chromium 92/92. A 98 MB file opened in 0.3 s on a Mac. The example also opened and was cleaned in WebKit 26. Not checked: Firefox, Safari itself, a screen reader, files written by Firefox or Safari.
+- Next: read Google Analytics users on this page (owner access needed).
+
 # Progress — the API comparison reads Swagger 2.0 (2026-12-25)
 
 - `/dev-tools/api-compatibility/` compares two Swagger 2.0 files, or a Swagger 2.0 file with an OpenAPI 3 one, without conversion. Before, it refused them. `src/swagger.mjs` reads the document in the OpenAPI 3 shape; browser, CLI and MCP share it.

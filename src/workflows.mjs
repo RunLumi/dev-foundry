@@ -7,7 +7,7 @@ export const workflows = [
   ], supporting: ['json-pointer', 'json-to-types', 'json-yaml-converter', 'text-diff'], finish: 'A corrected, validated document and a reversible change you can review. Transfer artifacts explicitly using local files; no automatic cross-tool storage.' },
   { id: 'api-network', title: 'Check APIs and network performance', description: 'Catch contract changes and investigate what happened in recorded browser requests.', steps: [
     { tool: 'api-compatibility', job: 'Compare the old and new OpenAPI or Swagger files; review breaking changes and unresolved constructs.' },
-    { tool: 'har-analyzer', job: 'Inspect a sanitized HAR capture for latency, HTTP errors and missing measurements.' },
+    { tool: 'har-analyzer', job: 'Open a HAR file, find slow and failed requests, and save a copy without cookies and tokens.' },
     { tool: 'har-comparison', job: 'Compare captures taken under equivalent workloads and cache conditions.' }
   ], supporting: ['http-request-inspector', 'openapi-visualizer', 'streaming-debugger', 'webhook-inspector'], finish: 'A reviewable contract or network report. A clean comparison is not a guarantee, and capture-level changes do not prove causation.' },
   { id: 'ai-engineering', title: 'Size AI workloads and costs', description: 'Budget model requests, estimate memory requirements and inspect actual agent execution.', steps: [

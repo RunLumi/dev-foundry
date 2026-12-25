@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {catalog} from '../src/registry.mjs';
+import {readFile} from 'node:fs/promises';
 test('home search and all tool links',async({page})=>{await page.goto('/dev-tools/');await expect(page.locator('.card')).toHaveCount(catalog.length);await page.locator('#search').fill('Kafka');await expect(page.locator('.card:visible')).toHaveCount(1);await page.locator('.card:visible').click();await expect(page.getByRole('heading',{level:1})).toHaveText('Kafka Partition Calculator')});
 for(const tool of catalog)test('example '+tool.id,async({page})=>{await page.goto('/dev-tools/'+tool.id+'/');await expect(page.getByRole('heading',{level:1})).toHaveText(tool.title);await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Complete',{timeout:20000});await expect(page.locator('#copy')).toBeEnabled()});
 test('malformed input handled without crash',async({page})=>{await page.goto('/dev-tools/json-diff/');await page.locator('#field-before').fill('{');await page.getByRole('button',{name:'Run locally'}).click();await expect(page.locator('#status')).toContainText('Error:')});
@@ -80,3 +81,39 @@ test('two Swagger 2.0 files are compared in the browser',async({page})=>{
  await expect(page.locator('#output tbody tr')).toHaveCount(1);
  await expect(page.locator('#output tbody tr')).toContainText('Schema type changed: response/200/application/json (string → integer)');
 });
+for(const width of [320,1280])test('HAR viewer opens, filters, explains and cleans a file at '+width+' px',async({page})=>{
+ const requests=[];page.on('request',r=>requests.push(r.url()+(r.postData()||'')));
+ await page.setViewportSize({width,height:844});await page.goto('/dev-tools/har-analyzer/');
+ await page.locator('#har-example').click();
+ const rows=page.locator('#har-list>li');await expect(rows).toHaveCount(9);
+ await expect(page.locator('#har-summary')).toContainText('9');await expect(page.locator('#har-title')).toBeInViewport();
+ expect(await page.locator('#har-viewer').textContent()).not.toContain('demo-secret');
+ await page.locator('#har-show').selectOption('failed');await expect(rows).toHaveCount(3);
+ await page.locator('#har-show').selectOption('all');await page.locator('#har-sort').selectOption('slow');
+ await expect(rows.first()).toContainText('/v1/cart');
+ await rows.first().getByRole('button').click();await expect(rows.first()).toContainText('Waiting for the server: 1.24 s');
+ await expect(rows.first().locator('.har-detail')).toContainText('Response body');
+ await page.locator('#har-reveal').check();await expect(rows.first()).toContainText('token=demo-secret-token');
+ await page.locator('#har-reveal').uncheck();await expect(page.locator('#har-list')).not.toContainText('demo-secret');await expect(rows).toHaveCount(9);
+ await page.locator('#har-search').fill('checkout');await expect(rows).toHaveCount(1);await expect(page.locator('#har-count')).toHaveText('1 request of 9');
+ const [file]=await Promise.all([page.waitForEvent('download'),page.locator('#har-clean').click()]);
+ expect(file.suggestedFilename()).toBe('cleaned.har');const clean=await readFile(await file.path(),'utf8');
+ expect(clean).not.toContain('demo-secret');expect(JSON.parse(clean).log.entries).toHaveLength(9);
+ await expect(page.locator('#har-clean-status')).toContainText('6 bodies');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.locator('#har-close').click();await expect(page.locator('#har-results')).toBeHidden();await expect(page.locator('#har-clean-status')).toBeEmpty();
+ expect(requests.every(r=>!r.includes('demo-secret'))).toBe(true);
+});
+test('HAR viewer opens a file above 1 MB, pages the list and stays private',async({page})=>{
+ const requests=[];page.on('request',r=>requests.push(r.url()+(r.postData()||'')));
+ const entries=Array.from({length:250},(_,i)=>({startedDateTime:new Date(Date.UTC(2026,0,1)+i*10).toISOString(),time:20,request:{method:'GET',url:'https://example.com/item/'+i+'?key=private-fixture'},response:{status:200,content:{size:9000,mimeType:'application/json',text:'x'.repeat(9000)}},timings:{wait:20}}));
+ await page.goto('/dev-tools/har-analyzer/');
+ await page.locator('#har-file').setInputFiles({name:'big.har',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({log:{version:'1.2',entries}}))});
+ const rows=page.locator('#har-list>li');await expect(rows).toHaveCount(100);
+ await page.locator('#har-more').click();await expect(rows).toHaveCount(200);await expect(rows.nth(100).getByRole('button')).toBeFocused();
+ await page.locator('#har-more').click();await expect(rows).toHaveCount(250);await expect(page.locator('#har-more')).toBeHidden();
+ await page.locator('#har-file').setInputFiles({name:'cut.har',mimeType:'application/json',buffer:Buffer.from('{"log":{"entries":[')});
+ await expect(page.locator('#har-status')).toContainText('not complete JSON');await expect(page.locator('#har-results')).toBeHidden();await expect(page.locator('#har-viewer')).not.toHaveAttribute('aria-busy');
+ expect(requests.every(r=>!r.includes('private-fixture'))).toBe(true);
+});
+test('HAR help is readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/har-analyzer/');await expect(page.getByRole('heading',{name:'How to save a HAR file'})).toBeVisible();await expect(page.locator('#har-file')).toBeDisabled();await ctx.close()});
