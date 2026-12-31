@@ -13,7 +13,7 @@ const aliases={
   "slo-error-budget": "uptime availability downtime reliability sla burn rate",
   "sql-playground": "sqlite query database execute sql playground viewer browser open db sqlite3 file wal",
   "database-index": "explain query plan sqlite indexing performance",
-  "jwt-decoder": "token claims base64 jwt decode",
+  "jwt-decoder": "token claims base64 base64url jwt decode bearer exp expired jws header",
   "docker-compose-visualizer": "docker-compose.yml compose yaml validator linter lint checker syntax check containers",
   "cidr-calculator": "subnet mask ipv4 ipv6 ip network cidr overlap checker vpc vnet aws azure free range visual splitter vlsm wireguard allowed ips",
   "agent-trace-viewer": "spans telemetry observability llm agent execution",
