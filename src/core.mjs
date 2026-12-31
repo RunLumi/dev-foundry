@@ -2,6 +2,7 @@ import {checkCompose} from './compose.mjs';
 import {composeExample} from './compose-example.mjs';
 import {composeVersion} from './compose-schema.mjs';
 import {explainCron} from './cron.mjs';
+import {decodeJwt,verifyJwtHs256} from './jwt.mjs';
 import {subnetReport} from './cidr.mjs';
 function num(v,min=0,max=1e12){const n=Number(v);if(v===""||v===null||!Number.isFinite(n)||n<min||n>max)throw Error("Expected a number from "+min+" to "+max);return n}
 
@@ -195,7 +196,7 @@ export const catalog = [
     "id": "jwt-decoder",
     "title": "JWT Decoder",
     "category": "Inspect",
-    "description": "Decode a JWT header and claims locally without uploading tokens.",
+    "description": "Decode a JWT header and claims locally without uploading tokens. Accepts pasted Bearer headers, checks base64url and UTF-8 strictly, decodes iat/nbf/exp timestamps, and flags alg=\"none\" or expired tokens.",
     "fields": [
       {
         "key": "token",
@@ -204,7 +205,7 @@ export const catalog = [
         "kind": "text"
       }
     ],
-    "notes": "No signature or claims validation. Never share real tokens.",
+    "notes": "Strict RFC 7515 base64url and UTF-8 decoding up to 100 KB; strips a leading Bearer prefix. No signature or claims validation. Expiration warnings use your local clock. Never share real tokens.",
     "status": "working-mvp"
   },
   {
@@ -226,7 +227,7 @@ export const catalog = [
         "kind": "secret"
       }
     ],
-    "notes": "HS256 only; no claims validation. Secrets are never placed in URLs or storage.",
+    "notes": "HS256 only; strict base64url, UTF-8, and 32-byte HMAC tag checks up to 100 KB (strips a leading Bearer prefix). No claims validation; timestamp warnings use your local clock. Secrets are never placed in URLs or storage.",
     "status": "working-mvp"
   },
   {
@@ -1131,8 +1132,8 @@ export const engines = {
 "json-diff": v=>({changes:diff(parse(v.before),parse(v.after))}),
 "cron-explainer": explainCron,
 "regex-playground": v=>{const flags=String(v.flags);const re=new RegExp(v.pattern,flags.includes("g")?flags:flags+"g");const input=String(v.input);if(input.length>200000)throw Error("Input too long");const matches=[];for(const m of input.matchAll(re)){matches.push({index:m.index,match:m[0],groups:m.slice(1),named:m.groups||null});if(matches.length>=500)break}return {matches,limit:500}},
-"jwt-decoder": v=>{const p=String(v.token).split(".");if(p.length!==3)throw Error("Expected three JWT segments");function dec(s){const x=s.replaceAll("-","+").replaceAll("_","/");return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x),c=>c.charCodeAt(0))))}return {header:dec(p[0]),claims:dec(p[1]),signatureVerified:false,warning:"Decoded claims are untrusted."}},
-"jwt-verifier": async v=>{const p=String(v.token).split(".");if(p.length!==3)throw Error("Expected three JWT segments");const dec=s=>Uint8Array.from(atob(s.replaceAll("-","+").replaceAll("_","/")),c=>c.charCodeAt(0));const header=JSON.parse(new TextDecoder().decode(dec(p[0])));if(header.alg!=="HS256")throw Error("Only HS256 is supported");if(!v.secret)throw Error("Secret required");const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(v.secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]);const valid=await crypto.subtle.verify("HMAC",key,dec(p[2]),new TextEncoder().encode(p[0]+"."+p[1]));return {signatureValid:valid,claimsValidated:false,algorithm:"HS256",warning:"Does not validate expiration, issuer, audience, or authorization."}},
+"jwt-decoder": v=>decodeJwt(v),
+"jwt-verifier": v=>verifyJwtHs256(v),
 "cidr-calculator": subnetReport,
 "slo-error-budget": v=>{const s=num(v.slo,0,100),days=num(v.days,0.001,3660),r=integer(v.requests,1,1e12),failed=integer(v.failed,0,r),budget=r*(1-s/100);return {allowedDowntimeMinutes:round(days*1440*(1-s/100)),allowedFailedRequests:Math.floor(budget+1e-9),observedAvailabilityPercent:round(100*(1-failed/r),6),remainingRequestBudget:round(budget-failed),burnMultiple:budget===0?null:round(failed/budget)}},
 "llm-cost-calculator": v=>{const c=(num(v.input)*num(v.inputPrice)+num(v.cached)*num(v.cachedPrice)+num(v.output)*num(v.outputPrice))/1e6;return {usdPerRequest:round(c,8),usdPerMonth:round(c*num(v.requests),2),usdPerYear:round(c*num(v.requests)*12,2)}},
