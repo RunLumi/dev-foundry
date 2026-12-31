@@ -14,7 +14,7 @@ async function run(){const [command,first,second]=args;const id=command==='compa
  const input=command==='compare'?{before:await readText(createReadStream(first),1000000),after:await readText(createReadStream(second),1000000)}:JSON.parse(await readText(file&&file!=='-'?createReadStream(file):process.stdin));
  if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Expected JSON input object');
  const worker=new Worker(new URL('./cli-worker.mjs',import.meta.url),{workerData:{id,input},resourceLimits:{maxOldGenerationSizeMb:128,maxYoungGenerationSizeMb:32}});
- const result=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{worker.terminate();reject(Error('Execution timed out'))},15000);worker.once('message',v=>{clearTimeout(timer);worker.terminate();v.ok?resolve(v.result):reject(Error(v.error))});worker.once('error',e=>{clearTimeout(timer);reject(e)});worker.once('exit',code=>{clearTimeout(timer);if(code!==0)reject(Error('Worker exited with '+code))})});
+ const result=await new Promise((resolve,reject)=>{let finished=false;const finish=(error,value)=>{if(finished)return;finished=true;clearTimeout(timer);void worker.terminate();error?reject(error):resolve(value)};const timer=setTimeout(()=>finish(Error('Execution timed out')),15000);worker.once('message',v=>v?.ok?finish(null,v.result):finish(Error(v?.error||'Worker failed')));worker.once('error',e=>finish(e));worker.once('exit',code=>finish(Error('Worker exited before returning a result: '+code)))});
  console.log(JSON.stringify(result,null,2));
  if(id==='docker-compose-visualizer'&&!result.valid)process.exitCode=2;
  if(id==='api-compatibility'&&result.breaking>0)process.exitCode=2;
