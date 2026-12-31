@@ -32,7 +32,7 @@ function createSession(catalog,execute){
   if(!isObj(args))return failed(id,"Arguments must be an object");
   const props=tool.inputSchema.properties;
   for(const k of Object.keys(args))if(!Object.hasOwn(props,k))return failed(id,"Unknown argument: "+k);
-  for(const k of new Set([...tool.inputSchema.required,...Object.keys(args)])){const val=args[k],type=props[k].type;if(!Object.hasOwn(args,k)||typeof val!==type||(type==="number"&&!Number.isFinite(val))||(type==="string"&&val.length>1000000))return failed(id,"Missing or invalid argument: "+k);}
+  for(const k of new Set([...tool.inputSchema.required,...Object.keys(args)])){const val=args[k],prop=props[k],type=prop.type;if(!Object.hasOwn(args,k)||typeof val!==type||(type==="number"&&!Number.isFinite(val))||(type==="string"&&val.length>1000000))return failed(id,"Missing or invalid argument: "+k);if(prop.enum&&!prop.enum.includes(val))return failed(id,"Invalid value for argument: "+k+(prop.enum.length<=10?" (expected one of: "+prop.enum.join(", ")+")":""));}
   if(JSON.stringify(args).length>1200000)return failed(id,"Input too large");
   try{
    const result=await execute(tool.name,args);
