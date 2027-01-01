@@ -14,9 +14,27 @@ const FIELDS = [
 const SEARCH_DAYS = 3000;
 
 function integer(value, min, max) {
-  const n = Number(value);
+  const n = typeof value === 'number' ? value : typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
   if (!Number.isInteger(n) || n < min || n > max) throw Error('Expected a number from ' + min + ' to ' + max);
   return n;
+}
+
+function parseUtcStart(start) {
+  if (start.length > 40) throw Error('Invalid date');
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,3}))?Z$/.exec(start);
+  if (!match) {
+    if (/Z$/.test(start)) throw Error('Invalid date');
+    throw Error('Use "now" or a UTC timestamp ending Z, such as 2026-12-14T08:00:00Z');
+  }
+  const [y, mo, d, h, mi, s] = match.slice(1, 7).map(Number);
+  const ms = Number((match[7] ?? '0').padEnd(3, '0'));
+  const from = Date.UTC(y, mo - 1, d, h, mi, s, ms);
+  const check = new Date(from);
+  if (
+    check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d ||
+    check.getUTCHours() !== h || check.getUTCMinutes() !== mi || check.getUTCSeconds() !== s
+  ) throw Error('Invalid date');
+  return from;
 }
 
 function toNumbers(text, { names }) {
@@ -179,8 +197,7 @@ function cronWarnings(cron, after) {
 export function explainCron(input) {
   const cron = parseCron(input.expression), start = String(input.start ?? '').trim();
   const now = !start || start.toLowerCase() === 'now';
-  if (!now && !/Z$/.test(start)) throw Error('Use "now" or a UTC timestamp ending Z, such as 2026-12-14T08:00:00Z');
-  const from = now ? Date.now() : Date.parse(start);
+  const from = now ? Date.now() : parseUtcStart(start);
   if (!Number.isFinite(from) || !Number.isFinite(new Date(from + (SEARCH_DAYS + 1) * DAY).getTime())) throw Error('Invalid date');
   const count = integer(input.count, 1, 30), after = Math.floor(from / 60000) * 60000;
   const occurrences = nextRuns(cron, after, count).map(t => ({ utc: new Date(t).toISOString(), day: DAYS[new Date(t).getUTCDay()].slice(0, 3) }));

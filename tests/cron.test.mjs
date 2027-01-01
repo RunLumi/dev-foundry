@@ -110,6 +110,27 @@ test('errors say what to change', () => {
   fails('* * * */feb *', /Invalid step/);
   assert.throws(() => run('0 0 * * ' + 'x'.repeat(1e6)), e => e.message.length < 200);
   assert.throws(() => run('0 0 * * *', '+275760-09-13T00:00:00Z'), /Invalid date/);
+  for (const badDate of [
+    '2026-02-30T00:00:00Z',
+    '2025-02-29T00:00:00Z',
+    '2026-04-31T00:00:00Z',
+    '2026-13-01T00:00:00Z',
+    '2026-12-14T24:00:00Z',
+    '2026-12-14T00:60:00Z',
+    '0050-01-01T00:00:00Z',
+    'Dec 14, 2026Z',
+    '2026-12-14T00:00:00.1234Z',
+    'x'.repeat(50) + 'Z',
+  ]) {
+    assert.throws(() => run('0 0 * * *', badDate), /Invalid date/, badDate);
+  }
+  assert.throws(() => run('0 0 * * *', '2026-12-14T00:00:00'), /UTC timestamp ending Z/);
+  assert.deepEqual(times('* * * * *', '2028-02-29T23:59:00Z', 1), ['2028-03-01T00:00']);
+  assert.deepEqual(times('* * * * *', '2026-12-14T08:00:00.5Z', 1), ['2026-12-14T08:01']);
+  for (const badCount of [true, ' 3 ', '3.0', '0x3', '1e1', '', null, [3], 0, 31]) {
+    assert.throws(() => run('0 0 * * *', '2026-12-14T00:00:00Z', badCount), /Expected a number from 1 to 30/, String(badCount));
+  }
+  assert.equal(run('0 0 * * *', '2026-12-14T00:00:00Z', '2').occurrences.length, 2);
 });
 
 // An independent, deliberately slow reading: test every minute against every field.
