@@ -1,0 +1,136 @@
+{
+  "tool": "Psych 5.3.1, libyaml 0.2.5",
+  "answers": {
+    "secondColon": {
+      "ok": false,
+      "message": "mapping values are not allowed in this context",
+      "line": 1
+    },
+    "entryBelowValue": {
+      "ok": false,
+      "message": "mapping values are not allowed in this context",
+      "line": 2
+    },
+    "tab": {
+      "ok": false,
+      "message": "found character that cannot start any token",
+      "line": 2
+    },
+    "missingSpace": {
+      "ok": false,
+      "message": "could not find expected ':'",
+      "line": 2
+    },
+    "openQuote": {
+      "ok": false,
+      "message": "found unexpected end of stream",
+      "line": 1
+    },
+    "openBracket": {
+      "ok": false,
+      "message": "did not find expected ',' or ']'",
+      "line": 1
+    },
+    "apostrophe": {
+      "ok": false,
+      "message": "did not find expected key",
+      "line": 1
+    },
+    "star": {
+      "ok": false,
+      "message": "did not find expected alphabetic or numeric character",
+      "line": 1
+    },
+    "at": {
+      "ok": false,
+      "message": "found character that cannot start any token",
+      "line": 1
+    },
+    "percent": {
+      "ok": false,
+      "message": "found character that cannot start any token",
+      "line": 1
+    },
+    "windowsPath": {
+      "ok": false,
+      "message": "found unknown escape character",
+      "line": 1
+    },
+    "listUnderKeys": {
+      "ok": false,
+      "message": "did not find expected key",
+      "line": 1
+    },
+    "shallowKey": {
+      "ok": false,
+      "message": "did not find expected key",
+      "line": 1
+    },
+    "dashIndent": {
+      "ok": false,
+      "message": "did not find expected key",
+      "line": 1
+    },
+    "template": {
+      "ok": true,
+      "json": "{\"image\":{\"{\\\".Values.image\\\" => nil}\":null}}"
+    },
+    "missingComma": {
+      "ok": false,
+      "message": "did not find expected ',' or '}'",
+      "line": 1
+    },
+    "nested": {
+      "ok": true,
+      "json": "{\"a\":[{\"b\":1,\"c\":[\"x\",{\"y\":\"z\"}]},[1,[2]]]}"
+    },
+    "listAtKeyLevel": {
+      "ok": true,
+      "json": "{\"ports\":[80,443]}"
+    },
+    "quotes": {
+      "ok": true,
+      "json": "{\"a\":\"it's\",\"b\":\"tab\\tend é\",\"c\":\"two lines\"}"
+    },
+    "folded": {
+      "ok": true,
+      "json": "{\"a\":\"one two\\nthree\\n\",\"b\":\"x\",\"c\":\"keep\\n\\n\",\"d\":\"  deep\\n\"}"
+    },
+    "merge": {
+      "ok": true,
+      "json": "{\"base\":{\"image\":\"a\",\"ports\":[1]},\"web\":{\"image\":\"b\",\"ports\":[1]}}"
+    },
+    "mergeList": {
+      "ok": true,
+      "json": "{\"x\":{\"a\":1},\"y\":{\"a\":2,\"c\":3},\"z\":{\"a\":1,\"c\":9}}"
+    },
+    "numbers": {
+      "ok": true,
+      "json": "[12,-3,1.5,31,0,-0.25,6.02e+23]"
+    },
+    "empty": {
+      "ok": true,
+      "json": "{\"a\":null,\"b\":null,\"c\":\"\",\"d\":{},\"e\":[]}"
+    },
+    "comments": {
+      "ok": true,
+      "json": "{\"a\":1,\"b\":\"#x\",\"c\":\"d#e\"}"
+    },
+    "urls": {
+      "ok": true,
+      "json": "{\"a\":\"http://example.com:80/x?y=1\",\"b\":\"10:aa\",\"c\":\"a:b\"}"
+    },
+    "longKey": {
+      "ok": true,
+      "json": "{\"a\":1,\"b c\":2}"
+    },
+    "documentEnd": {
+      "ok": true,
+      "json": "{\"a\":1}"
+    },
+    "unicode": {
+      "ok": true,
+      "json": "{\"städte\":[\"Köln\",\"東京\",\"😀\"]}"
+    }
+  }
+}

@@ -1,0 +1,311 @@
+{
+ "tool": "PyYAML 6.0.3",
+ "answers": {
+  "secondColon": {
+   "ok": false,
+   "message": "mapping values are not allowed here",
+   "line": 1
+  },
+  "entryBelowValue": {
+   "ok": false,
+   "message": "mapping values are not allowed here",
+   "line": 2
+  },
+  "tab": {
+   "ok": false,
+   "message": "found character '\\t' that cannot start any token",
+   "line": 2
+  },
+  "missingSpace": {
+   "ok": false,
+   "message": "could not find expected ':'",
+   "line": 3
+  },
+  "openQuote": {
+   "ok": false,
+   "message": "found unexpected end of stream",
+   "line": 3
+  },
+  "openBracket": {
+   "ok": false,
+   "message": "expected ',' or ']', but got ':'",
+   "line": 2
+  },
+  "apostrophe": {
+   "ok": false,
+   "message": "expected <block end>, but found '<scalar>'",
+   "line": 1
+  },
+  "star": {
+   "ok": false,
+   "message": "expected alphabetic or numeric character, but found '.'",
+   "line": 1
+  },
+  "at": {
+   "ok": false,
+   "message": "found character '@' that cannot start any token",
+   "line": 1
+  },
+  "percent": {
+   "ok": false,
+   "message": "found character '%' that cannot start any token",
+   "line": 1
+  },
+  "windowsPath": {
+   "ok": false,
+   "message": "found unknown escape character 'd'",
+   "line": 1
+  },
+  "listUnderKeys": {
+   "ok": false,
+   "message": "expected <block end>, but found '-'",
+   "line": 2
+  },
+  "shallowKey": {
+   "ok": false,
+   "message": "expected <block end>, but found '<block mapping start>'",
+   "line": 3
+  },
+  "dashIndent": {
+   "ok": false,
+   "message": "expected <block end>, but found '<block sequence start>'",
+   "line": 3
+  },
+  "template": {
+   "ok": false,
+   "message": "found unhashable key",
+   "line": 1
+  },
+  "missingComma": {
+   "ok": false,
+   "message": "expected ',' or '}', but got ':'",
+   "line": 1
+  },
+  "nested": {
+   "ok": true,
+   "json": "{\"a\": [{\"b\": 1, \"c\": [\"x\", {\"y\": \"z\"}]}, [1, [2]]]}"
+  },
+  "listAtKeyLevel": {
+   "ok": true,
+   "json": "{\"ports\": [80, 443]}"
+  },
+  "quotes": {
+   "ok": true,
+   "json": "{\"a\": \"it's\", \"b\": \"tab\\tend é\", \"c\": \"two lines\"}"
+  },
+  "folded": {
+   "ok": true,
+   "json": "{\"a\": \"one two\\nthree\\n\", \"b\": \"x\", \"c\": \"keep\\n\\n\", \"d\": \"  deep\\n\"}"
+  },
+  "merge": {
+   "ok": true,
+   "json": "{\"base\": {\"image\": \"a\", \"ports\": [1]}, \"web\": {\"image\": \"b\", \"ports\": [1]}}"
+  },
+  "mergeList": {
+   "ok": true,
+   "json": "{\"x\": {\"a\": 1}, \"y\": {\"a\": 2, \"c\": 3}, \"z\": {\"a\": 1, \"c\": 9}}"
+  },
+  "numbers": {
+   "ok": true,
+   "json": "[12, -3, 1.5, 31, 0, -0.25, 6.02e+23]"
+  },
+  "empty": {
+   "ok": true,
+   "json": "{\"a\": null, \"b\": null, \"c\": \"\", \"d\": {}, \"e\": []}"
+  },
+  "comments": {
+   "ok": true,
+   "json": "{\"a\": 1, \"b\": \"#x\", \"c\": \"d#e\"}"
+  },
+  "urls": {
+   "ok": true,
+   "json": "{\"a\": \"http://example.com:80/x?y=1\", \"b\": \"10:aa\", \"c\": \"a:b\"}"
+  },
+  "longKey": {
+   "ok": true,
+   "json": "{\"a\": 1, \"b c\": 2}"
+  },
+  "documentEnd": {
+   "ok": true,
+   "json": "{\"a\": 1}"
+  },
+  "unicode": {
+   "ok": true,
+   "json": "{\"städte\": [\"Köln\", \"東京\", \"😀\"]}"
+  }
+ },
+ "words": {
+  "yes": [
+   "bool",
+   "true"
+  ],
+  "on": [
+   "bool",
+   "true"
+  ],
+  "No": [
+   "bool",
+   "false"
+  ],
+  "ON": [
+   "bool",
+   "true"
+  ],
+  "off": [
+   "bool",
+   "false"
+  ],
+  "y": [
+   "str",
+   "y"
+  ],
+  "n": [
+   "str",
+   "n"
+  ],
+  "true": [
+   "bool",
+   "true"
+  ],
+  "TRUE": [
+   "bool",
+   "true"
+  ],
+  "null": [
+   "null",
+   "null"
+  ],
+  "~": [
+   "null",
+   "null"
+  ],
+  "12:30": [
+   "int",
+   "750"
+  ],
+  "1:30:00": [
+   "int",
+   "5400"
+  ],
+  "08:15": [
+   "str",
+   "08:15"
+  ],
+  "0755": [
+   "int",
+   "493"
+  ],
+  "0o17": [
+   "str",
+   "0o17"
+  ],
+  "089": [
+   "str",
+   "089"
+  ],
+  "007": [
+   "int",
+   "7"
+  ],
+  "1_000": [
+   "int",
+   "1000"
+  ],
+  "0b101": [
+   "int",
+   "5"
+  ],
+  "0x1F": [
+   "int",
+   "31"
+  ],
+  "1.10": [
+   "float",
+   "1.1"
+  ],
+  "1e3": [
+   "str",
+   "1e3"
+  ],
+  "1.5e3": [
+   "str",
+   "1.5e3"
+  ],
+  "1.5e+3": [
+   "float",
+   "1500.0"
+  ],
+  "+5": [
+   "int",
+   "5"
+  ],
+  "-7": [
+   "int",
+   "-7"
+  ],
+  ".5": [
+   "float",
+   "0.5"
+  ],
+  "5.": [
+   "float",
+   "5.0"
+  ],
+  ".inf": [
+   "float",
+   "Infinity"
+  ],
+  "-.INF": [
+   "float",
+   "-Infinity"
+  ],
+  ".nan": [
+   "float",
+   "NaN"
+  ],
+  "2026-01-02": [
+   "date",
+   "2026-01-02"
+  ],
+  "2026-01-02 10:00:00": [
+   "date",
+   "2026-01-02 10:00:00"
+  ],
+  "3.10": [
+   "float",
+   "3.1"
+  ],
+  "1.2.3": [
+   "str",
+   "1.2.3"
+  ],
+  "_1": [
+   "str",
+   "_1"
+  ],
+  "0_": [
+   "int",
+   "0"
+  ],
+  "12e03": [
+   "str",
+   "12e03"
+  ],
+  "192.168.1.1": [
+   "str",
+   "192.168.1.1"
+  ],
+  "1,000": [
+   "str",
+   "1,000"
+  ],
+  "NO": [
+   "bool",
+   "false"
+  ],
+  "Norway": [
+   "str",
+   "Norway"
+  ]
+ }
+}
