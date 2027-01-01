@@ -92,6 +92,19 @@ test('hostile input is refused quickly',()=>{
  assert.throws(()=>check('x'.repeat(1_000_001)),/1 million/);assert.throws(()=>check('  \n'),/Paste/);assert.throws(()=>check('a: 1','sideways'),/Unknown direction/);
  assert.ok(performance.now()-start<8000);
 });
+test('points of the review on 2027-01-02',()=>{
+ const one=(text,words)=>{const r=check(text);assert.equal(r.valid,true,text);assert.equal(r.warnings,1,text+JSON.stringify(r.findings));assert.match(r.findings[0].problem,words);return r.json&&JSON.parse(r.json)};
+ one('a: &a {x: 1}\nb: &b {x: 2}\nc:\n  <<: *a\n  <<: *b\n',/used twice/);
+ assert.equal(check('- +12345678901234567.5\n- .12345678901234567\n- 12345678901234567.\n- 12345678901234567.25e3\n').json.replace(/\s/g,''),'[12345678901234567.5,0.12345678901234567,12345678901234567,12345678901234567.25e3]');
+ const tags=check('a: !!float 1\nb: !!bool no\nc: !!int 0x10\nd: !!str 1\n');assert.deepEqual(tags.findings,[]);assert.deepEqual(JSON.parse(tags.json),{a:1,b:false,c:16,d:'1'});assert.match(first(check('a: !!int x\n')).problem,/does not fit/);
+ for(const [text,line] of [['server:\n  host:localhost\n  port: 80\n',2],['key:value\nother: 1\n',1],['a: 1\nb:2\nc: 3\n',2],['- name:foo\n  x: 1\n',1]]){const f=first(check(text));assert.match(f.problem,/no space after the colon/,text);assert.equal(f.line,line,text)}
+ assert.equal(check('{"a":1} # ok\n').format,'YAML');assert.equal(check('{"a":1} # ok\n').valid,true);
+ one('b: 1e-3\n',/text in YAML 1\.1/);one('c: 1.5e3\n',/text in YAML 1\.1/);one('d: 09\n',/reads text/);assert.deepEqual(check('a: 2026-01-02\n').findings,[]);
+ one('list:\n  -item\n  -other\n',/not as a list/);assert.deepEqual(check('args:\n  - -v\nx: -abc\n').findings,[]);
+ assert.deepEqual(json('a: 1\rb: 2\r\nc: 3'),{a:1,b:2,c:3});
+ assert.match(first(check('---\ntitle: Hello\n---\n\n# Heading\n\nSome text: here.\n- item\n')).fix,/front matter/);
+ one('a:\tb\n',/tab before/);
+});
 test('the messages of the guide are what the programs printed',()=>{for(const [py,lib,,,name] of messages){assert.equal(python.answers[name].message,py);assert.equal(ruby.answers[name].message,lib)}for(const [word] of surprises)assert.ok(python.words[word],word)});
 test('the example is valid, shows its traps and has no stray problem',()=>{const r=check(yamlExample);assert.equal(r.valid,true);assert.equal(r.warnings,5);assert.equal(yamlVerdict(r),'Valid YAML. 5 things to look at.')});
 test('tool, agents and search know the validator',async()=>{

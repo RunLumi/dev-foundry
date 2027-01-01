@@ -28,6 +28,7 @@ function reporter(source,counter){
 }
 
 const template=['This is a placeholder of a template, such as Helm or Jinja, not YAML yet.','Fill in the template first, for example with "helm template", and check its output. Or put the whole value in quotes.'];
+const noSpace=/^(?:- +)?[^\s:"'{[]+:[^\s/]/,missingSpace=line=>['There is no space after the colon.','Write "'+short(line.replace(/:/,': '),40)+'".'];
 // An open quote is reported where it starts, not where the parser gave up.
 function startOf(error,source){
  const quote=/closing.*(['"])quote/i.exec(error.message)?.[1];
@@ -52,12 +53,13 @@ function explain(error,source,lines,line){
  if(error.code==='UNEXPECTED_TOKEN'&&/["']$/.test(before)&&before.length>source.lastIndexOf('\n',error.pos[0]-1))return ['Text goes on after the closing quote.','Put the whole value in one pair of quotes. Inside single quotes write \'\' for an apostrophe.'];
  if(/sufficiently indented and end with|Expected flow (?:map|sequence) to end/.test(error.message))return ['A { or [ is not closed before this point, or its closing line is not indented.','Add the missing } or ], and indent every line between the brackets.'];
  if(error.code==='BLOCK_AS_IMPLICIT_KEY'||error.code==='MULTILINE_IMPLICIT_KEY'){
+  if(noSpace.test(trimmed))return missingSpace(trimmed);
   if(/:\s.*:(?:\s|$)/.test(text.replace(/"[^"]*"|'[^']*'/g,'""')))return ['There is a second ": " on this line.','Put the value in quotes if the colon belongs to it.'];
   if(/^-\s/.test(trimmed))return ['This list item does not line up with the lines around it.','Put all dashes of one list in the same column, and do not mix list items and keys in one block.'];
   return ['The indentation does not match'+(next>=0?': line '+(line+next+1)+' does not fit below line '+line+'.':'.'),'Start the entries of one block in the same column. A key that already has a value cannot have entries below it.'];
  }
  if(error.code==='BAD_INDENT')return ['The indentation does not match the lines around it.','Start the entries of one block in the same column.'];
- if(error.code==='MISSING_CHAR'&&/map keys? need/i.test(error.message))return /^[^\s:]+:\S/.test(trimmed)?['There is no space after the colon.','Write "'+short(trimmed.replace(/:/,': '),40)+'".']:['This line is neither a "key: value" pair nor part of the value above.','Add the colon and a space, or indent the line if it continues the text above.'];
+ if(error.code==='MISSING_CHAR'&&/map keys? need/i.test(error.message))return noSpace.test(trimmed)?missingSpace(trimmed):['This line is neither a "key: value" pair nor part of the value above.','Add the colon and a space, or indent the line if it continues the text above.'];
  if(/flow/.test(error.message)&&/[\]}]/.test(text))return ['A closing } or ] has no opening one, or something between the brackets is wrong.','Check the brackets and commas on this line. Put the value in quotes if the bracket belongs to it.'];
  if(error.code==='UNEXPECTED_TOKEN'&&!source.slice(source.lastIndexOf('\n',error.pos[0]-1)+1,error.pos[0]).trim())return ['This line does not belong to the block above it.','Start the entries of one block in the same column, and do not mix list items and keys in one block.'];
  return ['YAML does not expect this here.','Check the indentation, quotes and colons on this line and the one above.'];
@@ -76,9 +78,10 @@ function checkWord(word,value,offset,report,isKey){
   return;
  }
  if(typeof value!=='number'&&typeof value!=='bigint')return;
- if(/^[-+]?0\d/.test(word)&&!word.includes('.'))return report.warn('zero',offset,`The zero in front of ${w} is lost: YAML 1.2 reads ${value}${old.type==='int'&&old.value!==String(value)?`, YAML 1.1 reads ${old.value} (octal)`:''}.`,quote+', such as a postcode or an ID. For a file mode, check what your program expects.');
+ if(/^[-+]?0\d/.test(word)&&!word.includes('.'))return report.warn('zero',offset,`The zero in front of ${w} is lost: YAML 1.2 reads ${value}${old.type==='int'&&old.value!==String(value)?`, YAML 1.1 reads ${old.value} (octal)`:old.type==='str'?', YAML 1.1 reads text':''}.`,quote+', such as a postcode or an ID. For a file mode, check what your program expects.');
  if(typeof value==='number'&&!Number.isFinite(value))return report.warn('infinite',offset,/inf|nan/i.test(word)?`JSON has no value for ${w}; it becomes null.`:`${w} is read as a number too large to hold; it becomes null.`,/inf|nan/i.test(word)?'Use a number or text if the file is converted to JSON.':quote+', such as a commit ID.');
  if(/^\d+e\d+$/i.test(word))return report.warn('exponent',offset,`${w} is read as the number ${value}.`,quote+', such as a commit ID.');
+ if(old.type==='str'&&/^[-+]?[\d.]+e[-+]?\d+$/i.test(word))return report.warn('number11',offset,`${w} is the number ${value} in YAML 1.2 and text in YAML 1.1.`,'Write '+(/^-?\d+$/.test(String(value))?value:`it with a point and a sign, such as 1.5e+3`)+', which every program reads the same way.');
  if(/^0[ox]/.test(word)&&old.value!==String(value))return report.warn('number11',offset,`${w} is the number ${value} in YAML 1.2 and text in YAML 1.1.`,`Write ${value}, which every program reads the same way.`);
  if(isKey)return;
  if(versionLike.test(word))return report.warn('version',offset,`${w} is a number, so it becomes ${value}.`,quote+', such as a version.');
@@ -89,6 +92,7 @@ function checkWord(word,value,offset,report,isKey){
 function numberText(value,source){
  if(typeof value==='bigint')return String(value);
  if(!Number.isFinite(value))return 'null';
+ source=source.replace(/^\+/,'').replace(/^(-?)0+(?=\d)/,'$1').replace(/^(-?)\./,'$10.').replace(/\.(?=$|[eE])/,'');
  if(/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][-+]?\d+)?$/.test(source)&&source.replace(/[eE].*/,'').replace(/^-?[0.]*/,'').replace('.','').length>15)return source;
  return Object.is(value,-0)?'-0':String(value);
 }
@@ -123,7 +127,11 @@ function convertDocument(doc,source,report,isWorkflow){
    return convert(found,offset,true);
   }
   if(isScalar(node)){
-   const {value}=node,word=node.source??'';
+   const word=node.source??'';let {value}=node;
+   const standard=/^tag:yaml\.org,2002:(int|float|bool|null)$/.exec(node.tag??'')?.[1];
+   if(standard&&typeof value==='string'){const read=read11(word);if(read.type===standard||standard==='float'&&read.type==='int')return {t:'raw',v:['NaN','Infinity','-Infinity'].includes(read.value)?'null':read.value};report.error(offset,`"${short(word)}" does not fit the tag !!${standard}.`,'Correct the value or remove the tag.');return nothing}
+   if(!repeated&&source[offset-1]==='\t')report.warn('tab',offset,'There is a tab before this value. YAML 1.2 allows it, but PyYAML and others refuse the file.','Use a space.');
+   if(node.type==='PLAIN'&&!repeated&&/^-[A-Za-z]/.test(word)&&!source.slice(source.lastIndexOf('\n',offset-1)+1,offset).trim()&&node!==doc.contents)report.warn('dash',offset,`"${short(word,40)}" is read as text, not as a list.`,'Put a space after each dash: "- item".');
    if(node.type==='PLAIN'&&!node.tag&&!repeated&&!old)checkWord(word,value,offset,report,false);
    if(value!==null&&typeof value==='object')return {t:'str',v:word};
    return typeof value==='string'?{t:'str',v:value}:typeof value==='number'||typeof value==='bigint'?{t:'raw',v:numberText(value,word)}:{t:'raw',v:value===true?'true':value===false?'false':'null'};
@@ -145,10 +153,10 @@ function convertDocument(doc,source,report,isWorkflow){
   const v=key.value;return {name:typeof v==='number'||typeof v==='bigint'?numberText(v,key.source??''):String(v),type:typeof v};
  }
  function mapping(node,offset,repeated){
-  const items=new Map(),seen=new Map(),merged=new Set();
+  const items=new Map(),seen=new Map(),merged=new Set();let merges=0;
   for(const pair of node.items){
    const keyAt=pair.key?.range?.[0]??offset;
-   if(isMerge(pair)){for(const [name,value] of mergeSource(pair.value,keyAt,repeated))if(!items.has(name)){items.set(name,value);merged.add(name)}continue}
+   if(isMerge(pair)){if(merges++&&!repeated)report.warn('merge',keyAt,'The merge key << is used twice in one block. Programs do not agree on which one wins; here it is the first.','Write one line: <<: [*first, *second].');for(const [name,value] of mergeSource(pair.value,keyAt,repeated))if(!items.has(name)){items.set(name,value);merged.add(name)}continue}
    const key=keyText(pair.key,keyAt,repeated);if(!key)continue;
    const earlier=seen.get(key.name);
    if(earlier&&!repeated){
@@ -191,8 +199,11 @@ function readYAML(source,report,counter){
   // Later errors in a document usually follow from the first one.
   const error=doc.errors.toSorted((a,b)=>a.pos[0]-b.pos[0])[0];
   if(error?.code==='RESOURCE_EXHAUSTION')throw Error('The data is nested too deeply to check');
-  if(error){report.error(startOf(error,source),...explain(error,source,lines,report.place(error.pos[0]).line));continue}
-  for(const warning of doc.warnings)if(warning.code==='TAG_RESOLVE_FAILED'){const tag=short(warning.message.replace(/^Unresolved tag: /,''),40);report.warn('tag',warning.pos[0],`${tag} is a tag that only some programs know, such as CloudFormation or Home Assistant. The converted copy has the value without the tag.`,'Nothing to do if your program knows it.')}
+  if(error){
+   const [problem,fix]=explain(error,source,lines,report.place(error.pos[0]).line);
+   report.error(startOf(error,source),problem,fix+(doc!==all[0]&&/^---[ \t]*\n/.test(source)&&isMap(all[0].contents)?' If this is a Markdown file with front matter, paste only the part between the two --- lines.':''));continue
+  }
+  for(const warning of doc.warnings)if(warning.code==='TAG_RESOLVE_FAILED'&&!/tag:yaml\.org,2002:(?:int|float|bool|null)$/.test(warning.message)){const tag=short(warning.message.replace(/^Unresolved tag: /,''),40);report.warn('tag',warning.pos[0],`${tag} is a tag that only some programs know, such as CloudFormation or Home Assistant. The converted copy has the value without the tag.`,'Nothing to do if your program knows it.')}
  }
  const docs=all.filter(doc=>!isEmpty(doc)),trees=[];
  for(const doc of docs){
@@ -219,7 +230,7 @@ const startsAsJSON=/^\s*(?:\[|\{(?![{%]))/,surelyJSON=/^\s*[[{][\s[{]*"/;
 export function checkYaml({input,direction='auto'}){
  if(!directions.includes(direction))throw Error('Unknown direction');
  let source=String(input??'');if(source.length>MAX_INPUT)throw Error('The text is longer than 1 million characters');
- source=source.replace(/^\ufeff/,'');if(!source.trim())throw Error('Paste YAML or JSON first');
+ source=source.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');if(!source.trim())throw Error('Paste YAML or JSON first');
  const finish=(format,report,trees,converted)=>{
   const {errors,warnings}=report.counts();
   report.findings.sort((a,b)=>a.line-b.line||a.column-b.column);
@@ -235,7 +246,7 @@ export function checkYaml({input,direction='auto'}){
  if(direction==='json-to-yaml'||direction!=='yaml-to-json'&&startsAsJSON.test(source)){
   json=asJSON();
   if(json.tree)return finish('JSON',json.report,[json.tree],()=>({yaml:toYAMLText(json.tree)}));
-  if(direction==='json-to-yaml'||direction==='auto'&&surelyJSON.test(source))return finish('JSON',json.report,[]);
+  if(direction==='json-to-yaml'||direction==='auto'&&surelyJSON.test(source)&&source[json.problem.offset]!=='#')return finish('JSON',json.report,[]);
  }
  const counter=new LineCounter(),report=reporter(source,counter);let read;
  try{read=readYAML(source,report,counter)}catch(e){if(json)return finish('JSON',json.report,[]);if(e instanceof RangeError)throw Error('The data is nested too deeply to check');throw e}
