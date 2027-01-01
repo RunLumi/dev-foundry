@@ -167,3 +167,22 @@ for(const width of [320,1280])test('Compose page finds, points to and clears mis
 test('Compose messages are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/docker-compose-visualizer/');await expect(page.locator('.compose-table tbody tr')).toHaveCount(13);await expect(page.getByText('services.web.ports must be a array')).toBeVisible();await ctx.close()});
 
 test('reset brings the example back',async({page})=>{const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/dev-tools/timestamp-converter/');const first=page.locator('#tool-form input').first(),value=await first.inputValue();await first.fill('5');await page.getByRole('button',{name:'Reset example'}).click();await expect(first).toHaveValue(value);await expect(page.locator('#status')).toHaveText('Default example restored.');expect(errors).toEqual([])});
+for(const width of [320,1280])test('YAML page checks, points to lines and converts at '+width+' px',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:844});await page.goto('/dev-tools/json-yaml-converter/');
+ const run=page.getByRole('button',{name:'Check and convert'}),output=page.locator('#output'),list=page.locator('.compose-findings>li'),editor=page.getByRole('textbox',{name:'YAML or JSON',exact:true}),converted=page.locator('.yaml-converted');
+ await run.click();
+ await expect(output).toContainText('Valid YAML. 5 things to look at.');await expect(list).toHaveCount(5);await expect(page.getByText('Valid YAML.')).toBeInViewport();
+ await expect(converted).toContainText('"version": 1.1,');
+ await list.filter({hasText:'comment'}).getByRole('button',{name:'Go to line 7'}).click();
+ await expect(editor).toBeFocused();await expect(editor).toBeInViewport();expect(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd))).toBe('channel: #orders');
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON'}).click();const file=await download;expect(file.suggestedFilename()).toBe('converted.json');expect(JSON.parse(await readFile(await file.path(),'utf8')).branches).toHaveLength(2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+ await editor.fill('a: 1\nb: <img src=x onerror=alert(1)>\na: 2\n');await page.keyboard.press('ControlOrMeta+Enter');
+ await expect(output).toContainText('1 error. This is not valid YAML.');await expect(list).toContainText('already used on line 1');await expect(converted).toHaveCount(0);
+ await editor.fill('{"a":"no","b":["<img src=x>"]}');await page.keyboard.press('ControlOrMeta+Enter');
+ await expect(converted).toHaveText('a: "no"\nb:\n  - "<img src=x>"\n');await expect(output.locator('img')).toHaveCount(0);
+ await editor.fill('b:   1 # keep\n');await page.getByLabel('Result',{exact:true}).selectOption('tidy-yaml');await run.click();
+ await expect(converted).toHaveText('b: 1 # keep\n');await expect(output).toContainText('Tidy YAML');expect(errors).toEqual([]);
+});
+test('YAML messages are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/json-yaml-converter/');await expect(page.locator('.yaml-messages tbody tr')).toHaveCount(10);await expect(page.getByText('mapping values are not allowed here')).toBeVisible();await expect(page.locator('.yaml-surprises tbody tr').first()).toContainText('false');await ctx.close()});

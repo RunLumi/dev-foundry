@@ -5,6 +5,7 @@ import './offline-ui.mjs';
 import {findScenario} from './scenarios.mjs';
 import {cidrMap,cidrTitles,cidrHeadings,listColumn} from './cidr-view.mjs';
 import {composeView,composeSummary,selectLine} from './compose-view.mjs';
+import {yamlView,yamlSummary} from './yaml-view.mjs';
 const domTools=new Set(['mermaid-editor','architecture-designer','svg-inspector','css-animation']);
 const $ = s=>document.querySelector(s);
 if($('#har-viewer'))import('./har-viewer.mjs').catch(()=>{$('#har-status').textContent='The viewer could not start. Reload the page.'});
@@ -13,6 +14,7 @@ if($('#db-viewer'))import('./sqlite-viewer.mjs').catch(()=>{$('#db-status').text
 const form=$('#tool-form');
 if(form){
  const tool={id:form.dataset.tool};
+ const summary={'docker-compose-visualizer':composeSummary,'json-yaml-converter':yamlSummary}[tool.id];
  const selected=findScenario(tool.id,new URLSearchParams(location.search).get('scenario'));
  const output=$('#output'),status=$('#status'),run=$('#run'),copy=$('#copy'),download=$('#download');
  let worker,timer,last=null,lastJSON=null,previewURL=null,revision=0;const cancel=$('#cancel'),markdown=$('#markdown'),svgDownload=$('#download-svg');run.disabled=false;
@@ -52,8 +54,9 @@ if(form){
   if(group.count>group.items.length)box.append(node('p','More notices are available in the full JSON export.'));
   output.append(box);
  }
- const composed=tool.id==='docker-compose-visualizer';
- if(composed)output.append(composeView(result,node,line=>selectLine(form.elements.namedItem('compose'),line)));
+ const composed=Boolean(summary);
+ if(tool.id==='json-yaml-converter')output.append(yamlView(result,node,line=>selectLine(form.elements.namedItem('input'),line),save,text=>{status.textContent=text}));
+ if(tool.id==='docker-compose-visualizer')output.append(composeView(result,node,line=>selectLine(form.elements.namedItem('compose'),line)));
  if(tool.id==='cron-explainer'){const meaning=node('p',result.meaning);meaning.className='result-meaning';output.prepend(meaning)}
  const subnets=tool.id==='cidr-calculator';
  if(subnets){const top=node('p',result.summary);top.className='result-meaning';const parts=[top];if(Array.isArray(result.map)&&result.map.length)parts.push(cidrMap(result.map,node));output.prepend(...parts)}
@@ -82,8 +85,8 @@ if(form){
  const timeline=result.timeline||result.rounds||result.attemptsByRound;if(Array.isArray(timeline)&&timeline.length>1&&timeline.length<=2000){const numeric=['backlog','expectedCalls','expectedRequests','tokens','allowed','rejected','completed'].filter(k=>timeline.every(row=>Number.isFinite(row[k])));if(numeric.length){const key=numeric[0],vals=timeline.map(x=>x[key]),max=Math.max(1,...vals),chart=node('div');chart.className='chart';chart.setAttribute('role','img');chart.setAttribute('aria-label',key+' from '+vals[0]+' to '+vals.at(-1)+', maximum '+Math.max(...vals));const heading=node('h3',key.replace(/([a-z])([A-Z])/g,'$1 $2')+' over time');chart.append(heading);const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 640 180');svg.setAttribute('aria-hidden','true');const line=document.createElementNS(ns,'polyline');line.setAttribute('points',vals.map((x,i)=>(10+620*i/(vals.length-1))+','+(165-150*x/max)).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2.5');svg.append(line);chart.append(svg,node('p','Start '+vals[0]+' · End '+vals.at(-1)+' · Peak '+Math.max(...vals)));output.append(chart)}}const details=node('details');details.append(node('summary','Raw JSON result'));const preview=json.length<=64000?JSON.stringify(result,null,2):json.slice(0,64000)+'… [preview truncated; use full JSON export]';const pre=node('pre',previewText(preview,64000));details.append(pre);output.append(details);if(!facts.childNodes.length&&output.childNodes.length===1)details.open=true;
  }
  function acceptJSON(json){
-  try{if(typeof json!=='string'||json.length>MAX_RESULT_CHARS)throw Error('Invalid or oversized result');const result=JSON.parse(json);if(!result||typeof result!=='object'||Array.isArray(result))throw Error('Invalid result');last=result;lastJSON=json;show(result,json);status.textContent='Complete · '+(tool.id==='docker-compose-visualizer'?composeSummary(result)+' · ':'')+'processed on this device';copy.disabled=download.disabled=false;
-   if(tool.id==='docker-compose-visualizer'&&output.getBoundingClientRect().top>innerHeight*.75)$('#result-title').scrollIntoView({block:'start'});}
+  try{if(typeof json!=='string'||json.length>MAX_RESULT_CHARS)throw Error('Invalid or oversized result');const result=JSON.parse(json);if(!result||typeof result!=='object'||Array.isArray(result))throw Error('Invalid result');last=result;lastJSON=json;show(result,json);status.textContent='Complete · '+(summary?summary(result)+' · ':'')+'processed on this device';copy.disabled=download.disabled=false;
+   if(summary&&output.getBoundingClientRect().top>innerHeight*.75)$('#result-title').scrollIntoView({block:'start'});}
   catch(e){clearResult();status.textContent='Error: '+e.message}
  }
  async function execute(){if(run.disabled)return;stop();clearResult();const current=++revision;run.disabled=true;cancel.disabled=false;status.textContent='Running locally…';output.replaceChildren();const input=Object.fromEntries(new FormData(form).entries());if(tool.id==='cidr-calculator')input.picture='yes';if(JSON.stringify(input).length>1200000){status.textContent='Input exceeds size limit.';stop();return}if(domTools.has(tool.id)){try{const {runDom}=await import('./dom-tools.mjs');const result=await runDom(tool.id,input);if(current!==revision)return;acceptJSON(serializeResult(result));}catch(e){if(current===revision)status.textContent='Error: '+e.message}finally{if(current===revision)stop()}return}try{worker=new Worker('/dev-tools/assets/worker.mjs',{type:'module'})}catch{stop();status.textContent='Unable to start local execution.';return}worker.onmessage=({data})=>{if(current!==revision)return;stop();if(data.ok){acceptJSON(data.json);}else{status.textContent='Error: '+data.error}};worker.onerror=()=>{if(current!==revision)return;stop();status.textContent='Tool failed to initialize or execute.'};timer=setTimeout(()=>{revision++;stop();status.textContent='Execution timed out after 15 seconds.'},15000);worker.postMessage({id:tool.id,input});}
