@@ -117,7 +117,9 @@ function convertDocument(doc,source,report,isWorkflow){
  // A file that declares %YAML 1.1 is read by those rules, so there is no difference to report.
  const old=doc.directives?.yaml?.explicit&&doc.directives.yaml.version==='1.1';
  // Checks run only where a value is written, not again for each alias that repeats it.
- function convert(node,offset,repeated){
+ // Each value carries its place in the text; an alias has the place where it is used.
+ const convert=(node,offset,repeated)=>({...read(node,offset,repeated),at:node?.range?node.range[0]:offset});
+ function read(node,offset,repeated){
   if(++count>MAX_NODES)throw Error('The data has more than '+MAX_NODES.toLocaleString('en')+' values, also counting repeated ones');
   if(node?.range)offset=node.range[0];
   if(!node)return nothing;
@@ -153,7 +155,7 @@ function convertDocument(doc,source,report,isWorkflow){
   const v=key.value;return {name:typeof v==='number'||typeof v==='bigint'?numberText(v,key.source??''):String(v),type:typeof v};
  }
  function mapping(node,offset,repeated){
-  const items=new Map(),seen=new Map(),merged=new Set();let merges=0;
+  const items=new Map(),keys=new Map(),seen=new Map(),merged=new Set();let merges=0;
   for(const pair of node.items){
    const keyAt=pair.key?.range?.[0]??offset;
    if(isMerge(pair)){if(merges++&&!repeated)report.warn('merge',keyAt,'The merge key << is used twice in one block. Programs do not agree on which one wins; here it is the first.','Write one line: <<: [*first, *second].');for(const [name,value] of mergeSource(pair.value,keyAt,repeated))if(!items.has(name)){items.set(name,value);merged.add(name)}continue}
@@ -170,9 +172,9 @@ function convertDocument(doc,source,report,isWorkflow){
     if(comment)report.warn('comment',keyAt,`The value of "${short(key.name,40)}" is empty, because "${short(comment[1],30)}" is read as a comment.`,'Put a value that starts with # in quotes.');
    }
    if(merged.delete(key.name))items.delete(key.name);
-   items.set(key.name,convert(pair.value,keyAt,repeated));
+   keys.set(key.name,keyAt);items.set(key.name,convert(pair.value,keyAt,repeated));
   }
-  return {t:'map',items};
+  return {t:'map',items,keys};
  }
  function mergeSource(value,offset,repeated){
   const out=new Map();
@@ -227,13 +229,17 @@ function tidy(all,trees){
 
 // Text that starts like this is meant as JSON, also when it has a mistake.
 const startsAsJSON=/^\s*(?:\[|\{(?![{%]))/,surelyJSON=/^\s*[[{][\s[{]*"/;
-export function checkYaml({input,direction='auto'}){
+// The data of a text with the place of every value, for tools that check it further: {format, findings, trees, place}.
+export const readData=input=>inspect({input,direction:'auto'},true);
+export const checkYaml=input=>inspect(input,false);
+function inspect({input,direction='auto'},forTool){
  if(!directions.includes(direction))throw Error('Unknown direction');
  let source=String(input??'');if(source.length>MAX_INPUT)throw Error('The text is longer than 1 million characters');
  source=source.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');if(!source.trim())throw Error('Paste YAML or JSON first');
  const finish=(format,report,trees,converted)=>{
   const {errors,warnings}=report.counts();
   report.findings.sort((a,b)=>a.line-b.line||a.column-b.column);
+  if(forTool)return {format,findings:report.findings,errors,trees:errors?[]:trees,place:report.place};
   return {valid:errors===0,format,documents:trees.length,errors,warnings,findings:report.findings,...(errors||!trees.length?{}:converted())};
  };
  const asJSON=()=>{

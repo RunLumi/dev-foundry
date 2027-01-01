@@ -1,0 +1,83 @@
+{
+ "program": "ajv 8.20.0",
+ "messages": {
+  "required": [
+   "must have required property 'email'"
+  ],
+  "type": [
+   "must be integer"
+  ],
+  "extra": [
+   "must NOT have additional properties"
+  ],
+  "enum": [
+   "must be equal to one of the allowed values"
+  ],
+  "format": [
+   "must match format \"date-time\""
+  ],
+  "pattern": [
+   "must match pattern \"^[0-9]{5}$\""
+  ],
+  "minimum": [
+   "must be >= 1"
+  ],
+  "anyOf": [
+   "must be string",
+   "must be >= 100",
+   "must match a schema in anyOf"
+  ],
+  "oneOf": [
+   "must match exactly one schema in oneOf"
+  ],
+  "unevaluated": [
+   "must NOT have unevaluated properties"
+  ],
+  "minItems": [
+   "must NOT have fewer than 1 items"
+  ],
+  "unique": [
+   "must NOT have duplicate items (items ## 0 and 2 are identical)"
+  ],
+  "dependent": [
+   "must have property cvc when property card is present"
+  ],
+  "const": [
+   "must be equal to constant"
+  ],
+  "not": [
+   "must NOT be valid"
+  ],
+  "contains": [
+   "must be equal to constant",
+   "must contain at least 1 valid item(s)"
+  ],
+  "names": [
+   "must match pattern \"^[a-z]+$\"",
+   "property name must be valid"
+  ]
+ },
+ "verdicts": [
+  false,
+  true,
+  true,
+  false,
+  false,
+  true,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  true,
+  false,
+  false
+ ]
+}
