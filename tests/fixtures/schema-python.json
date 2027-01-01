@@ -1,0 +1,77 @@
+{
+ "program": "jsonschema 4.26.0",
+ "messages": {
+  "required": [
+   "'email' is a required property"
+  ],
+  "type": [
+   "'42' is not of type 'integer'"
+  ],
+  "extra": [
+   "Additional properties are not allowed ('nmae' was unexpected)"
+  ],
+  "enum": [
+   "'Paid' is not one of ['open', 'paid']"
+  ],
+  "format": [],
+  "pattern": [
+   "'1067' does not match '^[0-9]{5}$'"
+  ],
+  "minimum": [
+   "0 is less than the minimum of 1"
+  ],
+  "anyOf": [
+   "7 is not valid under any of the given schemas"
+  ],
+  "oneOf": [
+   "5 is valid under each of {'type': 'number'}, {'type': 'integer'}"
+  ],
+  "unevaluated": [
+   "Unevaluated properties are not allowed ('b' was unexpected)"
+  ],
+  "minItems": [
+   "[] should be non-empty"
+  ],
+  "unique": [
+   "['a', 'b', 'a'] has non-unique elements"
+  ],
+  "dependent": [
+   "'cvc' is a dependency of 'card'"
+  ],
+  "const": [
+   "2 was expected"
+  ],
+  "not": [
+   "'root' should not be valid under {'const': 'root'}"
+  ],
+  "contains": [
+   "['user'] does not contain items matching the given schema"
+  ],
+  "names": [
+   "'Name' does not match '^[a-z]+$'"
+  ]
+ },
+ "verdicts": [
+  false,
+  true,
+  true,
+  false,
+  false,
+  true,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true,
+  true,
+  false,
+  true,
+  false,
+  false
+ ]
+}

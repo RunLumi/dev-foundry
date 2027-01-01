@@ -16,6 +16,7 @@ const aliases={
   "jwt-decoder": "token claims base64 base64url jwt decode bearer exp expired jws header",
   "docker-compose-visualizer": "docker-compose.yml compose yaml validator linter lint checker syntax check containers",
   "json-yaml-converter": "yaml yml validator checker lint linter syntax formatter beautifier parser json to yaml converter kubernetes ansible github actions norway",
+  "json-schema-validator": "validate json against schema yaml checker draft 7 2020-12 ajv openapi required properties",
   "cidr-calculator": "subnet mask ipv4 ipv6 ip network cidr overlap checker vpc vnet aws azure free range visual splitter vlsm wireguard allowed ips",
   "agent-trace-viewer": "spans telemetry observability llm agent execution",
   "regex-playground": "regular expression tester regex match",

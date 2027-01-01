@@ -6,6 +6,7 @@ import {findScenario} from './scenarios.mjs';
 import {cidrMap,cidrTitles,cidrHeadings,listColumn} from './cidr-view.mjs';
 import {composeView,composeSummary,selectLine} from './compose-view.mjs';
 import {yamlView,yamlSummary} from './yaml-view.mjs';
+import {schemaView,schemaSummary} from './schema-view.mjs';
 const domTools=new Set(['mermaid-editor','architecture-designer','svg-inspector','css-animation']);
 const $ = s=>document.querySelector(s);
 if($('#har-viewer'))import('./har-viewer.mjs').catch(()=>{$('#har-status').textContent='The viewer could not start. Reload the page.'});
@@ -14,7 +15,7 @@ if($('#db-viewer'))import('./sqlite-viewer.mjs').catch(()=>{$('#db-status').text
 const form=$('#tool-form');
 if(form){
  const tool={id:form.dataset.tool};
- const summary={'docker-compose-visualizer':composeSummary,'json-yaml-converter':yamlSummary}[tool.id];
+ const summary={'docker-compose-visualizer':composeSummary,'json-yaml-converter':yamlSummary,'json-schema-validator':schemaSummary}[tool.id];
  const selected=findScenario(tool.id,new URLSearchParams(location.search).get('scenario'));
  const output=$('#output'),status=$('#status'),run=$('#run'),copy=$('#copy'),download=$('#download');
  let worker,timer,last=null,lastJSON=null,previewURL=null,revision=0;const cancel=$('#cancel'),markdown=$('#markdown'),svgDownload=$('#download-svg');run.disabled=false;
@@ -56,6 +57,7 @@ if(form){
  }
  const composed=Boolean(summary);
  if(tool.id==='json-yaml-converter')output.append(yamlView(result,node,line=>selectLine(form.elements.namedItem('input'),line),save,text=>{status.textContent=text}));
+ if(tool.id==='json-schema-validator')output.append(schemaView(result,node,(field,line)=>selectLine(form.elements.namedItem(field),line)));
  if(tool.id==='docker-compose-visualizer')output.append(composeView(result,node,line=>selectLine(form.elements.namedItem('compose'),line)));
  if(tool.id==='cron-explainer'){const meaning=node('p',result.meaning);meaning.className='result-meaning';output.prepend(meaning)}
  const subnets=tool.id==='cidr-calculator';

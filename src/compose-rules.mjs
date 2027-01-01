@@ -27,7 +27,7 @@ export function distance(a,b){
  return rows[a.length][b.length];
 }
 const plainName=s=>s.toLowerCase().replaceAll('-','_');
-const nearest=(word,options)=>{if(word.length>40||options.length>300)return;const w=plainName(word),limit=w.length<4?0:w.length<6?1:2;return options.map(o=>[distance(w,plainName(o)),o]).filter(([d])=>d<=limit).sort((a,b)=>a[0]-b[0])[0]?.[1]};
+export const nearest=(word,options)=>{if(word.length>40||options.length>300)return;const w=plainName(word),limit=w.length<4?0:w.length<6?1:2;return options.map(o=>[distance(w,plainName(o)),o]).filter(([d])=>d<=limit).sort((a,b)=>a[0]-b[0])[0]?.[1]};
 // Where a key would be right, looking at most three levels below a service.
 let places;
 function placeOf(key){
@@ -317,9 +317,19 @@ const has2=(section,name)=>isObject(section)&&Object.hasOwn(section,name);
 
 // Services by start step. Reports the first dependency circle.
 function order(list,needs,report){
- const level=new Map(),trail=[];let circle;
- const visit=n=>{if(level.has(n))return level.get(n);if(trail.includes(n)){circle??=[...trail.slice(trail.indexOf(n)),n];return 0}trail.push(n);const l=Math.max(0,...needs(n).map(d=>visit(d)+1));trail.pop();level.set(n,l);return l};
- for(const n of list)visit(n);
+ const level=new Map();let circle;
+ // A list instead of recursion: a chain of 2,000 services overflows a small call stack.
+ const visit=first=>{
+  const trail=[{name:first,rest:needs(first).values(),level:0}],open=new Map([[first,0]]);
+  while(trail.length){
+   const top=trail.at(-1),{value:next,done}=top.rest.next();
+   if(done){trail.pop();open.delete(top.name);level.set(top.name,top.level);const above=trail.at(-1);if(above)above.level=Math.max(above.level,top.level+1)}
+   else if(level.has(next))top.level=Math.max(top.level,level.get(next)+1);
+   else if(open.has(next)){circle??=[...trail.slice(open.get(next)).map(t=>t.name),next];top.level=Math.max(top.level,1)}
+   else{open.set(next,trail.length);trail.push({name:next,rest:needs(next).values(),level:0})}
+  }
+ };
+ for(const n of list)if(!level.has(n))visit(n);
  if(circle){report(['services',circle[0]],`These services wait for each other: ${circle.join(' → ')}.`,'Remove one of the dependencies.','dependency cycle detected');return []}
  const steps=[];for(const n of list)(steps[level.get(n)]??=[]).push(n);
  return steps.map((services,i)=>({step:i+1,services}));
