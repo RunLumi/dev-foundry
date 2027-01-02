@@ -1,3 +1,12 @@
+# Progress — UTF-8 JSON limits (2027-01-01)
+
+Local changes on a40f3ecb5f03c1f66834c12caf05ae17a5804685. JSON Diff, Patch and Pointer now enforce 1,000,000 UTF-8 bytes on raw input and serialized values, including intermediate patch results. No change to the MCP allowlist.
+
+- Both new boundary tests failed before the fix. All 12 passed with `node --test tests/data-workbench.test.mjs` after it.
+- Windows, Node 26.15.1, `npm ci --ignore-scripts --no-audit --no-fund`. The local CLI, MCP stdio and built Edge page rejected copy 19 of 19 when duplicating a 17,000-character three-byte string. The browser sample succeeded.
+- `npm run build` and `npm run check:static` passed. `npm test` passed 614/615. The IndexNow workflow matcher expects LF and this checkout has CRLF. All nine IndexNow tests passed separately using the unmodified Git blobs.
+- Next, verify the full suite in CI and check the workflow matcher on Windows. No production or cross-browser verification.
+
 # Progress — visits are counted again, and shared links show a picture (2026-12-25)
 
 - Fault: the Content Security Policy of `/dev-tools/` allowed two Google Analytics hosts. Google also sends visits to `analytics.google.com`, chosen per visitor. Seen on the live SQLite page on 2026-12-25 from Vietnam: the `page_view` was refused there, and again at the fallback `www.google.com/g/collect`, so that visit was never counted. **Numbers for `/dev-tools/` before this release are too low by an unknown share**; do not compare them with later ones.
