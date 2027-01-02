@@ -10,7 +10,8 @@ const view=bytes=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
 export const quote=name=>'"'+String(name).replaceAll('"','""')+'"';
 // SQLite reads an unknown "name" as text, but never a `name`: a wrong name must fail, not return data.
 const ident=name=>'`'+String(name).replaceAll('`','``')+'`';
-const either=terms=>terms.length>1?'('+either(terms.slice(0,terms.length>>1))+' OR '+either(terms.slice(terms.length>>1))+')':terms[0];
+const either=terms=>!terms.length?'0':terms.length>1?'('+either(terms.slice(0,terms.length>>1))+' OR '+either(terms.slice(terms.length>>1))+')':terms[0];
+const validPageSize=n=>n>=512&&n<=65536&&(n&(n-1))===0;
 
 export function classify(bytes){
  const head=ascii(bytes,0,Math.min(bytes.length,64));
@@ -40,11 +41,15 @@ function checksum(data,from,to,little,sum){
 // Applies the committed part of a write-ahead log, by the rules SQLite uses for recovery:
 // frames count while salts and running checksums match, and only up to the last commit.
 export function mergeWal(database,wal){
- const w=view(wal),magic=w.getUint32(0),little=magic===0x377f0682;
  const none={bytes:database,pages:0};
+ if(database.length<100||wal.length<32)return none;
+ const w=view(wal),magic=w.getUint32(0);
+ if(magic!==0x377f0682&&magic!==0x377f0683)return none;
+ const little=magic===0x377f0682;
  let sum=checksum(w,0,24,little,[0,0]);
  if(w.getUint32(4)!==3007000||sum[0]!==w.getUint32(24)||sum[1]!==w.getUint32(28))return none;
  const size=w.getUint32(8),salt=[w.getUint32(16),w.getUint32(20)];
+ if(!validPageSize(size))return none;
  if(size!==pageSize(database))throw Error('The -wal file has another page size than the database, so the two do not belong together.');
  let latest=new Map(),open=new Map(),total=0;
  for(let at=32;at+24+size<=wal.length;at+=24+size){
@@ -139,13 +144,15 @@ function selection({table,search='',sort=null,descending=false},columns){
 export function tablePage(db,request){
  const {columns}=structure(db,request.table),{sql,params,order,sort}=selection(request,columns);
  const total=Number(first(db,'SELECT count(*)'+sql,params)[0]);
- const offset=Math.max(0,Math.min(request.offset||0,Math.max(0,Math.ceil(total/PAGE_ROWS)-1)*PAGE_ROWS));
+ const rawOffset=Number.isFinite(request.offset)?Math.floor(request.offset):0;
+ const offset=Math.max(0,Math.min(rawOffset,Math.max(0,Math.ceil(total/PAGE_ROWS)-1)*PAGE_ROWS));
  const rows=[...rowsOf(db,'SELECT *'+sql+order+' LIMIT '+PAGE_ROWS+' OFFSET '+offset,params)].map(r=>r.map(v=>cell(v)));
  return {columns:columns.map(c=>c.name),rows,total,offset,sort};
 }
 export function tableRow(db,request){
  const {columns}=structure(db,request.table),{sql,params,order}=selection(request,columns);
- const row=first(db,'SELECT *'+sql+order+' LIMIT 1 OFFSET '+Math.max(0,Math.floor(request.index)),params);
+ const safeIndex=Number.isFinite(request.index)?Math.max(0,Math.floor(request.index)):0;
+ const row=first(db,'SELECT *'+sql+order+' LIMIT 1 OFFSET '+safeIndex,params);
  if(!row)throw Error('This row is no longer there.');
  return row.map((value,i)=>({name:columns[i].name,...cell(value,DETAIL_CHARS),...(value instanceof Uint8Array?{data:value,image:imageType(value)}:{})}));
 }

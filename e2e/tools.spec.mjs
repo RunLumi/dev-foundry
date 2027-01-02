@@ -167,3 +167,41 @@ for(const width of [320,1280])test('Compose page finds, points to and clears mis
 test('Compose messages are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/docker-compose-visualizer/');await expect(page.locator('.compose-table tbody tr')).toHaveCount(13);await expect(page.getByText('services.web.ports must be a array')).toBeVisible();await ctx.close()});
 
 test('reset brings the example back',async({page})=>{const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/dev-tools/timestamp-converter/');const first=page.locator('#tool-form input').first(),value=await first.inputValue();await first.fill('5');await page.getByRole('button',{name:'Reset example'}).click();await expect(first).toHaveValue(value);await expect(page.locator('#status')).toHaveText('Default example restored.');expect(errors).toEqual([])});
+for(const width of [320,1280])test('YAML page checks, points to lines and converts at '+width+' px',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:844});await page.goto('/dev-tools/json-yaml-converter/');
+ const run=page.getByRole('button',{name:'Check and convert'}),output=page.locator('#output'),list=page.locator('.compose-findings>li'),editor=page.getByRole('textbox',{name:'YAML or JSON',exact:true}),converted=page.locator('.yaml-converted');
+ await run.click();
+ await expect(output).toContainText('Valid YAML. 5 things to look at.');await expect(list).toHaveCount(5);await expect(page.getByText('Valid YAML.')).toBeInViewport();
+ await expect(converted).toContainText('"version": 1.1,');
+ await list.filter({hasText:'comment'}).getByRole('button',{name:'Go to line 7'}).click();
+ await expect(editor).toBeFocused();await expect(editor).toBeInViewport();expect(await editor.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd))).toBe('channel: #orders');
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Download JSON'}).click();const file=await download;expect(file.suggestedFilename()).toBe('converted.json');expect(JSON.parse(await readFile(await file.path(),'utf8')).branches).toHaveLength(2);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+ await editor.fill('a: 1\nb: <img src=x onerror=alert(1)>\na: 2\n');await page.keyboard.press('ControlOrMeta+Enter');
+ await expect(output).toContainText('1 error. This is not valid YAML.');await expect(list).toContainText('already used on line 1');await expect(converted).toHaveCount(0);
+ await editor.fill('{"a":"no","b":["<img src=x>"]}');await page.keyboard.press('ControlOrMeta+Enter');
+ await expect(converted).toHaveText('a: "no"\nb:\n  - "<img src=x>"\n');await expect(output.locator('img')).toHaveCount(0);
+ await editor.fill('b:   1 # keep\n');await page.getByLabel('Result',{exact:true}).selectOption('tidy-yaml');await run.click();
+ await expect(converted).toHaveText('b: 1 # keep\n');await expect(output).toContainText('Tidy YAML');expect(errors).toEqual([]);
+});
+test('YAML messages are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/json-yaml-converter/');await expect(page.locator('.yaml-messages tbody tr')).toHaveCount(10);await expect(page.getByText('mapping values are not allowed here')).toBeVisible();await expect(page.locator('.yaml-surprises tbody tr').first()).toContainText('false');await ctx.close()});
+for(const width of [320,1280])test('JSON Schema page points to the data and to the rule at '+width+' px',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.setViewportSize({width,height:844});await page.goto('/dev-tools/json-schema-validator/');
+ const run=page.getByRole('button',{name:'Check the data'}),output=page.locator('#output'),list=page.locator('.compose-findings>li'),schema=page.getByRole('textbox',{name:'Schema (JSON or YAML)',exact:true}),data=page.getByRole('textbox',{name:'Data (JSON or YAML)',exact:true});
+ const selected=box=>box.evaluate(e=>e.value.slice(e.selectionStart,e.selectionEnd));
+ await run.click();
+ await expect(output).toContainText('The data does not fit the schema: 6 errors.');await expect(list).toHaveCount(6);await expect(page.getByText('The data does not fit the schema')).toBeInViewport();
+ const status=list.filter({hasText:'"status"'});await status.getByRole('button',{name:'Go to line 5 of the data'}).click();
+ await expect(data).toBeFocused();await expect(data).toBeInViewport();expect(await selected(data)).toBe('  "status": "Paid",');
+ await status.getByRole('button',{name:'Go to the rule in line 15 of the schema'}).click();await expect(schema).toBeFocused();expect(await selected(schema)).toContain('"enum"');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+ await schema.fill('type: object\nproperties:\n  <img src=x onerror=alert(1)>: {type: string}\n  port: {type: integer}\n');await data.fill('<img src=x onerror=alert(1)>: 5\nport: 80\n');await page.keyboard.press('ControlOrMeta+Enter');
+ await expect(output).toContainText('1 error.');await expect(output.locator('img')).toHaveCount(0);
+ await data.fill('port: 80\n');await page.keyboard.press('ControlOrMeta+Enter');await expect(output).toContainText('The data fits the schema.');
+ await schema.fill('{"type":"strng"}');await page.keyboard.press('ControlOrMeta+Enter');await expect(output).toContainText('The data was not checked yet.');await expect(list).toContainText('Write "string".');
+ await schema.fill('{"items":[{"type":"string"}]}');await data.fill('[1]');await page.getByLabel('Draft',{exact:true}).selectOption('2020-12');await run.click();await expect(list).toContainText('prefixItems');
+ await page.getByLabel('Draft',{exact:true}).selectOption('draft-07');await run.click();await expect(output).toContainText('as you chose');await expect(list).toContainText('must be text');expect(errors).toEqual([]);
+});
+test('JSON Schema messages are readable without JavaScript',async({browser})=>{const ctx=await browser.newContext({javaScriptEnabled:false});const page=await ctx.newPage();await page.goto('/dev-tools/json-schema-validator/');await expect(page.locator('.yaml-messages tbody tr')).toHaveCount(9);await expect(page.getByText('must NOT have additional properties')).toBeVisible();await ctx.close()});

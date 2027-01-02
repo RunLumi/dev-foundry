@@ -1,10 +1,14 @@
+import {parseHarTimestamp} from './har-time.mjs';
+
 function record(x){return x!==null&&typeof x==="object"&&!Array.isArray(x)}
 
 function measurement(x,max=1e12){return typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=max?x:null}
 
 function round(x){return Number(x.toFixed(3))}
 
-function origin(raw){if(typeof raw!=="string"||raw.length>16000)return "Unknown";const m=/^(https?):\/\/([^/?#\s\\]+)/i.exec(raw);if(!m)return "Unknown";let h=m[2].split("@").at(-1).toLowerCase();if(h.length>260||!/^(?:[a-z0-9.-]+|\[[0-9a-f:.]+\])(?::\d{1,5})?$/.test(h))return "Unknown";const scheme=m[1].toLowerCase();if(scheme==="https"&&h.endsWith(":443"))h=h.slice(0,-4);if(scheme==="http"&&h.endsWith(":80"))h=h.slice(0,-3);return scheme+"://"+h}
+const HOST_LABEL=/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+function origin(raw){if(typeof raw!=="string"||raw.length>16000||!/^(https?):\/\/([^/?#\s\\]+)/i.test(raw))return "Unknown";let u;try{u=new URL(raw)}catch{return "Unknown"}if((u.protocol!=="http:"&&u.protocol!=="https:")||u.origin==="null"||!u.hostname||u.port==="0")return "Unknown";if(!u.hostname.startsWith("[")&&(u.hostname.length>253||!u.hostname.split(".").every(label=>HOST_LABEL.test(label))))return "Unknown";return u.origin}
 
 function stats(v){if(!v.length)return {samples:0,p50:null,p95:null,max:null,mean:null,sum:null};const s=[...v].sort((a,b)=>a-b),sum=s.reduce((a,b)=>a+b,0);return {samples:s.length,p50:round(s[Math.ceil(s.length*.5)-1]),p95:round(s[Math.ceil(s.length*.95)-1]),max:round(s.at(-1)),mean:round(sum/s.length),sum:round(sum)}}
 
@@ -15,8 +19,8 @@ function analyzeHar(input){
  for(const [i,e] of input.log.entries.entries()){
   if(!record(e)||!record(e.request)||!record(e.response)){excluded++;continue}
   const t=measurement(e.time,864000000),s=e.response.status,status=Number.isInteger(s)&&(s===0||s>=100&&s<=599)?s:null,host=origin(e.request.url),headers=measurement(e.response.headersSize),body=measurement(e.response.bodySize),size=headers!==null&&body!==null?headers+body:null;
-  const started=typeof e.startedDateTime==="string"&&/(?:Z|[+-]\d{2}:\d{2})$/i.test(e.startedDateTime)?Date.parse(e.startedDateTime):NaN;
-  if(t!==null){durations.push(t);if(Number.isFinite(started)){intervalSamples++;first=Math.min(first,started);last=Math.max(last,started+t);if(t>0)events.push([started,1],[started+t,-1])}}
+  const started=parseHarTimestamp(e.startedDateTime);
+  if(t!==null){durations.push(t);if(started!==null){intervalSamples++;first=Math.min(first,started);last=Math.max(last,started+t);if(t>0)events.push([started,1],[started+t,-1])}}
   if(size!==null)sizes.push(size);
   codes[status===null?"unknown":status===0?"status 0":Math.floor(status/100)+"xx"]++;
   for(const k of Object.keys(phases)){const x=measurement(e.timings?.[k],864000000);if(x!==null)phases[k].push(x)}

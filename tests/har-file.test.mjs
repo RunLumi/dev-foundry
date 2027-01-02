@@ -128,3 +128,13 @@ test('odd shapes do not stop a file from opening',()=>{
  const rows=listRequests(odd);assert.equal(rows.length,3);assert.equal(rows[0].status,null);assert.equal(rows[1].timeMs,null);assert.equal(rows[1].startMs,null);
  assert.equal(cleanHar(odd).removed.malformed,1);for(const r of rows)assert.ok(requestDetail(odd,r.index));
 });
+
+test('viewer and cleaner reject rolled-over ISO dates instead of shifting them forward',()=>{
+ const rolled=har([entry({startedDateTime:'2026-02-30T00:00:00Z'}),entry({startedDateTime:'2026-01-01T07:00:00.29+07:00'})]);
+ const rows=listRequests(rolled);
+ assert.equal(rows[0].startMs,null);
+ assert.equal(rows[1].startMs,0);
+ const cleaned=cleanHar(rolled).har;
+ assert.equal(cleaned.log.entries[0].startedDateTime,'');
+ assert.equal(cleaned.log.entries[1].startedDateTime,'2026-01-01T00:00:00.290Z');
+});

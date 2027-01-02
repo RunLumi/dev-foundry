@@ -26,7 +26,8 @@ const syntax={
 
 // "$$" is a plain dollar sign; "$(...)" and "$1" are left alone by Compose.
 const variable=/\$(?:(\$)|([_a-z][_a-z0-9]*)|\{)/gi;
-export function substitute(text,seen){
+export function substitute(text,seen,level=0){
+ if(level>MAX_DEPTH)return {invalid:true};
  let out='',last=0,unset=[];variable.lastIndex=0;
  for(let m;(m=variable.exec(text));){
   out+=text.slice(last,m.index);
@@ -38,7 +39,7 @@ export function substitute(text,seen){
    if(!inner)return {invalid:true};
    const [,name,operator,rest='']=inner;variable.lastIndex=i;
    if(operator?.endsWith('?')){seen({name,required:true});unset.push(name)}
-   else if(operator?.endsWith('-')){const at=variable.lastIndex,within=[],nested=substitute(rest,v=>within.push(v));variable.lastIndex=at;if(nested.invalid)return nested;seen({name,default:true});within.forEach(seen);if(nested.unset?.length)unset.push(...nested.unset);else out+=nested.text}
+   else if(operator?.endsWith('-')){const at=variable.lastIndex,within=[],nested=substitute(rest,v=>within.push(v),level+1);variable.lastIndex=at;if(nested.invalid)return nested;seen({name,default:true});within.forEach(seen);if(nested.unset?.length)unset.push(...nested.unset);else out+=nested.text}
    else if(operator){seen({name,optional:true})}
    else{seen({name});unset.push(name)}
   }
@@ -92,7 +93,10 @@ export function readCompose(source){
    if(isAlias(source))source=target(source,mergeLine);if(!source)continue;
    if(open.has(source)){fail(mergeLine,'This block is merged into itself.','Check the indentation: the line with << must not be inside the anchored block.','cycle detected',show(path));continue}
    if(!isMap(source)){fail(mergeLine,'The merge key << needs a mapping.','Point it to an anchor on a mapping, such as <<: *common.','map merge requires map or sequence of maps as the value',show(path));continue}
-   merging++;const base=convert(source,path,mergeLine,depth+1);merging--;for(const key of Object.keys(base)){if(!Object.hasOwn(out,key))out[key]=base[key]}
+   if(source.tag==='!reset')continue;
+   let base;merging++;try{base=convert(source,path,mergeLine,depth+1)}finally{merging--}
+   if(!base)continue;
+   for(const key of Object.keys(base)){if(!Object.hasOwn(out,key))out[key]=base[key]}
   }
   return out;
  }

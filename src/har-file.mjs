@@ -1,3 +1,5 @@
+import {parseHarTimestamp} from './har-time.mjs';
+
 // Reads HAR files for the viewer page: request rows, one request in detail, and a cleaned copy.
 // The cleaned copy is built from a list of kept fields, so a field nobody thought of is left out.
 export const MAX_FILE_BYTES=100_000_000;
@@ -10,7 +12,7 @@ const text=x=>typeof x==='string'?x:'';
 const amount=(x,max=1e12)=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=max?x:null;
 const list=x=>Array.isArray(x)?x.filter(isRecord):[];
 const round=x=>x===null?null:Number(x.toFixed(3));
-const when=x=>{const t=typeof x==='string'&&x.length<60?Date.parse(x):NaN;return Number.isFinite(t)?t:null};
+const when=x=>parseHarTimestamp(x);
 
 export function parseHar(source){
  if(typeof source!=='string'||!source.trim())throw Error('This file is empty.');
