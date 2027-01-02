@@ -111,3 +111,25 @@ test('wide tables can be searched, and a name that cannot be read never turns in
  const bytes=db.export(),at=Buffer.from(bytes).indexOf('l(abc)');bytes[at+2]=0xe9;const odd=new SQL.Database(bytes);t.after(()=>odd.close());
  assert.equal(tablePage(odd,{table:'l'}).rows[0][0].text,'5');assert.throws(()=>tablePage(odd,{table:'l',search:'5'}),/no such column/);
 });
+test('mergeWal guards truncated headers, invalid magic and invalid page sizes without throwing RangeError',()=>{
+ const db=new Uint8Array(100);db.set(enc('SQLite format 3\0'));new DataView(db.buffer).setUint16(16,4096);
+ assert.equal(mergeWal(db.subarray(0,50),new Uint8Array(32)).pages,0);
+ assert.equal(mergeWal(db,new Uint8Array(10)).pages,0);
+ const badMagic=new Uint8Array(32);new DataView(badMagic.buffer).setUint32(0,0x12345678);
+ assert.equal(mergeWal(db,badMagic).pages,0);
+ const badSize=new Uint8Array(32),dv=new DataView(badSize.buffer);
+ dv.setUint32(0,0x377f0682);dv.setUint32(4,3007000);dv.setUint32(8,20);
+ let a=0,b=0;for(let i=0;i<24;i+=8){a=(a+dv.getUint32(i,true)+b)>>>0;b=(b+dv.getUint32(i+4,true)+a)>>>0;}
+ dv.setUint32(24,a);dv.setUint32(28,b);
+ assert.equal(mergeWal(db,badSize).pages,0);
+});
+test('tablePage and tableRow clamp non-finite or fractional offsets and handle zero-column searches',t=>{
+ const db=memory(t,'CREATE TABLE a(x);WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<60) INSERT INTO a SELECT i FROM n;');
+ assert.equal(tablePage(db,{table:'a',offset:Number.NaN}).offset,0);
+ assert.equal(tablePage(db,{table:'a',offset:Number.POSITIVE_INFINITY}).offset,0);
+ assert.equal(tablePage(db,{table:'a',offset:1.9}).offset,1);
+ assert.equal(tableRow(db,{table:'a',index:Number.NaN})[0].text,'1');
+ assert.equal(tableRow(db,{table:'a',index:1.8})[0].text,'2');
+ // Searching a name with zero columns emits valid `WHERE 0`, never `WHERE undefined`.
+ assert.throws(()=>tablePage(db,{table:'missing_table',search:'1'}),/no such table/);
+});
