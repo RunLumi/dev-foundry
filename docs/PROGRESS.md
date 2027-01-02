@@ -1,3 +1,12 @@
+# Progress — the README links every browser tool (2027-01-02)
+
+- The repository is public and said "62 browser tools" without linking one: a visitor had to clone and build to try anything. `README.md` now links the site, the workflows and all 62 tools, grouped by category. No page, engine or build output changes.
+- The list is generated from the registry (`npm run readme:tools`); `tests/readme.test.mjs` fails when a tool is missing, an address is not published or the list is out of date.
+- Why: the repository is the one place this project controls outside its own site. Whether the links bring anyone is not known yet.
+- Also fixed: the test "a long chain of Compose services fits a small call stack" failed on Windows, because it passed the file on the command line. The file now goes in on standard input; input, stack size and assertion are unchanged.
+- Results on Node 26.15.1 (CI uses 22): 711/711 tests, build and static checks passed; the 64 linked addresses answered 200. Playwright was not run: no page changes.
+- Next: on 2027-02-02 read Google Analytics for visits that start on a single tool page.
+
 # Progress — the JSON Schema validator explains every error and checks YAML (2027-01-02)
 
 - `/dev-tools/json-schema-validator/` is now titled "JSON Schema Validator for JSON & YAML". It lists every error of the data with its line, the schema line of the rule, a plain explanation and a fix. It also finds mistakes in the schema and warns about what validators silently ignore. The address is unchanged.

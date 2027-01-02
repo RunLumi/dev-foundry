@@ -100,7 +100,8 @@ test('browser, CLI and MCP share one tool',async()=>{
 });
 test('a long chain of Compose services fits a small call stack',()=>{
  const yaml='services:\n'+Array.from({length:1999},(_,i)=>` s${i}:\n  image: x\n  depends_on: [s${i+1}]\n`).join('');
- const run=spawnSync(process.execPath,['--stack-size=400','--input-type=module','-e',`import {checkCompose} from './src/compose.mjs';console.log(checkCompose(${JSON.stringify(yaml.replace('depends_on: [s1999]','command: x'))}).startOrder.length)`],{encoding:'utf8'});
+ // The file goes in on standard input: a command line holds only 32,767 characters on Windows.
+ const run=spawnSync(process.execPath,['--stack-size=400','--input-type=module','-e',`import {checkCompose} from './src/compose.mjs';import {readFileSync} from 'node:fs';console.log(checkCompose(readFileSync(0,'utf8')).startOrder.length)`],{input:yaml.replace('depends_on: [s1999]','command: x'),encoding:'utf8'});
  assert.equal(run.stdout.trim(),'1999',run.stderr.slice(-300));
  const circle=checkCompose('services:\n a:\n  image: x\n  depends_on: [b]\n b:\n  image: x\n  depends_on: [c]\n c:\n  image: x\n  depends_on: [b]\n');assert.match(circle.findings[0].problem,/b → c → b/);
 });
