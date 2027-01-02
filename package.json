@@ -20,7 +20,8 @@
     "release:check": "node scripts/release-check.mjs",
     "agent:setup": "node scripts/agent-setup.mjs",
     "agent:check": "node scripts/agent-setup.mjs --check",
-    "agent:catalog": "node scripts/agent-catalog.mjs"
+    "agent:catalog": "node scripts/agent-catalog.mjs",
+    "readme:tools": "node scripts/readme-tools.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1",
