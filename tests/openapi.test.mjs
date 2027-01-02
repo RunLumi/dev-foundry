@@ -31,3 +31,24 @@ test('response media addition is flagged for review',()=>{const a=doc({'/a':op([
  test('malformed version is rejected',()=>{assert.throws(()=>compareOpenAPI({before:{openapi:'3.0.no',paths:{}},after:doc({})}))});
  test('unknown operation metadata changes require review',()=>{const a=doc({'/x':{get:{responses:{'200':{}},deprecated:false}}}),b=doc({'/x':{get:{responses:{'200':{}},deprecated:true}}});assert.ok(compareOpenAPI({before:a,after:b}).review>0)});
  test('root security changes detected without existing operations',()=>{const a=doc({}),b={...a,security:[{auth:[]}]};assert.ok(compareOpenAPI({before:a,after:b}).review>0)});
+test('multi-byte UTF-8 document string over 1 MB rejected despite fewer UTF-16 units',()=>{
+ const oversized=JSON.stringify({openapi:'3.0.3',paths:{},info:{title:'é'.repeat(550_000)}});
+ assert.ok(oversized.length<1_000_000);
+ assert.throws(()=>compareOpenAPI({before:oversized,after:doc({})}),/Document exceeds 1 MB/);
+});
+test('multi-byte UTF-8 document string at exact 1 MB byte boundary accepted',()=>{
+ const prefix='{"openapi":"3.0.3","paths":{},"info":{"title":"',suffix='"}}';
+ const exact=prefix+'é'.repeat((1_000_000-prefix.length-suffix.length)/2)+suffix;
+ assert.equal(Buffer.byteLength(exact,'utf8'),1_000_000);
+ assert.equal(compareOpenAPI({before:exact,after:doc({})}).breaking,0);
+ assert.throws(()=>compareOpenAPI({before:exact.slice(0,-3)+'a"}}',after:doc({})}),/Document exceeds 1 MB/);
+});
+test('4-byte emoji surrogate pairs count as UTF-8 bytes',()=>{
+ // Each emoji is 2 UTF-16 code units and 4 UTF-8 bytes.
+ const prefix='{"openapi":"3.0.3","paths":{},"info":{"title":"',suffix='"}}';
+ const exact=prefix+'😀'.repeat(Math.floor((1_000_000-prefix.length-suffix.length)/4))+'aa'+suffix;
+ assert.equal(Buffer.byteLength(exact,'utf8'),1_000_000);
+ assert.ok(exact.length<1_000_000);
+ assert.equal(compareOpenAPI({before:exact,after:doc({})}).breaking,0);
+ assert.throws(()=>compareOpenAPI({before:exact.slice(0,-3)+'a"}}',after:doc({})}),/Document exceeds 1 MB/);
+});

@@ -2,7 +2,13 @@ import {compareSchemas,equal,key,PARTIAL} from './openapi-schema.mjs';
 import {fromSwagger,isSwagger,lookup,NO_SCHEMA_MEDIA,UNSTATED} from './swagger.mjs';
 const own=(x,k)=>x!==null&&typeof x==='object'&&Object.hasOwn(x,k);
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-function doc(v,issues){if(typeof v==='string'){if(v.length>1e6)throw Error('Document exceeds 1 MB');v=JSON.parse(v)}if(isSwagger(v)&&record(v.paths))return fromSwagger(v,issues);if(!record(v)||!/^3\.[01]\.\d+(?:[-+][\w.-]+)?$/.test(v.openapi||'')||!record(v.paths))throw Error('Expected a Swagger 2.0 or OpenAPI 3.0 or 3.1 document with paths');return v}
+const MAX_DOC_BYTES=1_000_000;
+const utf8=new TextEncoder();
+export function checkSpecSize(text,message='Document exceeds 1 MB'){
+ // Each UTF-16 code unit needs at most three UTF-8 bytes. Skip encoding small inputs.
+ if(text.length>MAX_DOC_BYTES||(text.length*3>MAX_DOC_BYTES&&utf8.encode(text).byteLength>MAX_DOC_BYTES))throw Error(message);
+}
+function doc(v,issues){if(typeof v==='string'){checkSpecSize(v);v=JSON.parse(v)}if(isSwagger(v)&&record(v.paths))return fromSwagger(v,issues);if(!record(v)||!/^3\.[01]\.\d+(?:[-+][\w.-]+)?$/.test(v.openapi||'')||!record(v.paths))throw Error('Expected a Swagger 2.0 or OpenAPI 3.0 or 3.1 document with paths');return v}
 const verbs=new Set(['get','put','post','delete','options','head','patch','trace']);
 const NODES=250000;
 function resolver(root,issues){
