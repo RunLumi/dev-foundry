@@ -11,3 +11,18 @@ test('append and root replacement',()=>{assert.deepEqual(applyPatch([1],[{op:'ad
 test('invalid numeric precision and bounds',()=>{assert.throws(()=>diffTool({before:'9007199254740993',after:'1'}));assert.throws(()=>applyPatch({},Array.from({length:2001},()=>({op:'add',path:'/x',value:0}))))});
 test('copy does not alias',()=>{const d=applyPatch({a:{x:1}},[{op:'copy',from:'/a',path:'/b'},{op:'replace',path:'/b/x',value:2}]).document;assert.deepEqual(d,{a:{x:1},b:{x:2}})});
 test('tool entry points',()=>{assert.equal(patchTool({document:'{"a":1}',patch:'[{"op":"replace","path":"/a","value":2}]'}).document.a,2);assert.equal(pointerTool({document:'{"flag":false}',pointer:'/flag'}).value,false)});
+
+test('JSON size limits count UTF-8 bytes in source and structured documents',()=>{
+  const exact='界'.repeat(333332)+'é';
+  const source=JSON.stringify(exact);
+  assert.equal(Buffer.byteLength(source),1000000);
+  assert.equal(pointerTool({document:source,pointer:''}).value.length,exact.length);
+  assert.throws(()=>pointerTool({document:source+' ',pointer:''}),/1 MB/);
+  assert.throws(()=>diffTool({before:{text:exact},after:{}}),/1 MB/);
+});
+
+test('copy cannot expand a multibyte document past the byte limit',()=>{
+  const doc={text:'😀'.repeat(125000)};
+  assert.throws(()=>applyPatch(doc,[{op:'copy',from:'/text',path:'/duplicate'}]),/Operation 1: .*1 MB/);
+  assert.deepEqual(Object.keys(doc),['text']);
+});

@@ -6,9 +6,18 @@ function esc(s){return String(s).replaceAll('~','~0').replaceAll('/','~1')}
 
 function tokens(path){if(typeof path!=='string'||path.length>10000||path!==''&&!path.startsWith('/'))throw Error('Expected JSON Pointer (empty string denotes root)');if(path==='')return [];const a=path.slice(1).split('/');if(a.length>60||a.some(x=>/~(?![01])/.test(x)))throw Error('Invalid or excessively deep JSON Pointer');return a.map(x=>x.replaceAll('~1','/').replaceAll('~0','~'))}
 
-function inspect(value){let count=0;function walk(x,d){if(++count>50000||d>60)throw Error('JSON exceeds complexity limit');if(x===null||typeof x==='string'||typeof x==='boolean')return;if(typeof x==='number'){if(!Number.isFinite(x)||Number.isInteger(x)&&!Number.isSafeInteger(x))throw Error('Non-finite or unsafe integer; use strings for large exact numbers');return}if(!x||typeof x!=='object')throw Error('Not a JSON value');if(Array.isArray(x)){for(const v of x)walk(v,d+1)}else for(const k of Object.keys(x))walk(x[k],d+1)}walk(value,0);const s=JSON.stringify(value);if(s.length>1000000)throw Error('JSON exceeds 1 MB');return value}
+const maxJsonBytes=1_000_000;
+const utf8=new TextEncoder();
+function checkSize(text){
+  // Each UTF-16 code unit needs at most three UTF-8 bytes. Skip encoding small inputs.
+  if(text.length>maxJsonBytes ||
+     (text.length*3>maxJsonBytes && utf8.encode(text).byteLength>maxJsonBytes))
+    throw Error('JSON exceeds 1 MB');
+}
 
-function parse(value){if(typeof value==='string'){if(value.length>1000000)throw Error('JSON exceeds 1 MB');value=JSON.parse(value)}return inspect(value)}
+function inspect(value){let count=0;function walk(x,d){if(++count>50000||d>60)throw Error('JSON exceeds complexity limit');if(x===null||typeof x==='string'||typeof x==='boolean')return;if(typeof x==='number'){if(!Number.isFinite(x)||Number.isInteger(x)&&!Number.isSafeInteger(x))throw Error('Non-finite or unsafe integer; use strings for large exact numbers');return}if(!x||typeof x!=='object')throw Error('Not a JSON value');if(Array.isArray(x)){for(const v of x)walk(v,d+1)}else for(const k of Object.keys(x))walk(x[k],d+1)}walk(value,0);checkSize(JSON.stringify(value));return value}
+
+function parse(value){if(typeof value==='string'){checkSize(value);value=JSON.parse(value)}return inspect(value)}
 
 function clone(x){return JSON.parse(JSON.stringify(x))}
 
