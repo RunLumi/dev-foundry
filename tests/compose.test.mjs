@@ -123,6 +123,17 @@ test('hostile and oversized input ends with an answer',()=>{
  assert.throws(()=>checkCompose('a: '+'['.repeat(500)+']'.repeat(500)));
  for(const key of ['__proto__','constructor','toString'])assert.equal(checkCompose(`services:\n  web:\n    image: nginx\n    depends_on: [${key}]\n`).valid,false,key);
  assert.equal({}.image,undefined);
+ const resetMerge=checkCompose('x-base: &base !reset\n  a: 1\nservices:\n  web:\n    image: nginx\n    <<: *base\n');
+ assert.equal(resetMerge.valid,true);
+ assert.equal(resetMerge.services.length,1);
+ assert.equal(checkCompose('x-a: &a !reset\n  x: 1\nservices:\n  web:\n    image: nginx\n    <<: [*a]\n').valid,true);
+ const deepSub='${A:-'.repeat(12000)+'x'+'}'.repeat(12000);
+ assert.equal(substitute(deepSub,()=>{}).invalid,true);
+ const deepCheck=checkCompose(`services:\n  web:\n    image: nginx\n    environment:\n      A: "${deepSub}"\n`);
+ assert.equal(deepCheck.valid,false);
+ assert.ok(problems(deepCheck).some(p=>/valid variable/.test(p)));
+ const wideSub=Array.from({length:120},(_,i)=>`\${V${i}:-ok}`).join('-');
+ assert.equal(substitute(wideSub,()=>{}).invalid,undefined);
 });
 test('report text does not repeat environment values',()=>{
  const json=JSON.stringify(checkCompose('services:\n  web:\n    image: nginx\n    environment:\n      A: {b: hunter2}\n      C: hunter2${\n      D: ${PW:-hunter2}\n    secrets: [x]\n'));
